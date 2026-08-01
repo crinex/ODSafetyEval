@@ -1,0 +1,2 @@
+# Preserve quoted annotation-response text exactly as supplied by the calibration export.
+data/calibration/** -whitespace

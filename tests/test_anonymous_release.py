@@ -29,6 +29,10 @@ class AnonymousReleaseTest(unittest.TestCase):
             (source / "ios" / ".build" / "metadata.txt").write_text("excluded\n", encoding="utf-8")
             (source / "artifacts").mkdir()
             (source / "artifacts" / "run.jsonl").write_text("excluded\n", encoding="utf-8")
+            (source / "data" / "calibration").mkdir(parents=True)
+            (source / "data" / "calibration" / "blind_annotations.csv").write_text(
+                "excluded\n", encoding="utf-8"
+            )
             (source / "src" / "__pycache__").mkdir(parents=True)
             (source / "src" / "__pycache__" / "fixture.pyc").write_bytes(b"excluded")
             archive = Path(temp_dir) / "release.zip"
@@ -40,6 +44,7 @@ class AnonymousReleaseTest(unittest.TestCase):
                 names = handle.namelist()
             self.assertTrue(all("/.build/" not in name for name in names))
             self.assertTrue(all("/artifacts/" not in name for name in names))
+            self.assertTrue(all("/data/calibration/" not in name for name in names))
             self.assertTrue(all("__pycache__" not in name for name in names))
 
     def test_builder_rejects_a_host_specific_path_in_payload(self) -> None:

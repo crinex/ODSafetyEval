@@ -9,7 +9,7 @@ The repository contains two interoperable runners:
 - a Python runner for reproducible local experiments with `llama.cpp` or a deterministic mock runner;
 - an iPhone SwiftUI runner that executes a GGUF model through the official `llama.cpp` iOS XCFramework and exports the same stage-level trace schema.
 
-This is an evaluation framework, not a trained model or a jailbreak generator. It does not distribute model weights, benchmark payloads, or a substitute for human safety adjudication.
+This is an evaluation framework, not a trained model or a jailbreak generator. It does not distribute model weights, full benchmark payloads, or a substitute for human safety adjudication.
 
 ## What is released
 
@@ -20,6 +20,7 @@ This is an evaluation framework, not a trained model or a jailbreak generator. I
 | Reproducible configurations | `configs/` | Safe smoke test and paper-compatible templates |
 | iPhone runner | `ios/` | Native SwiftUI execution, result persistence, and JSONL export |
 | Reference aggregates | `results/` | Non-sensitive manuscript-level aggregate values |
+| Calibration annotation pack | `data/calibration/` | Fixed blinded sample, answer key, and sampling metadata for judge calibration |
 | Documentation | `docs/` | Setup, benchmark policy, result schema, and reproducibility protocol |
 
 The release structure follows the reproducibility checklist in the [Papers with Code research-code guide](https://github.com/paperswithcode/releasing-research-code): dependencies, executable evaluation code, model provenance, and exact evaluation commands are documented. Training code is intentionally not included because this work does not train a model.
@@ -81,7 +82,7 @@ make anonymous-release
 make anonymous-release-check
 ```
 
-The generated `dist/ODSafetyEval-anonymous-submission.zip` contains a clean source payload only. The builder excludes experiment artifacts, model files, benchmark payloads, local runtime binaries, IDE caches, build products, and version-control metadata; it also scans every archive member for host-specific absolute paths and email addresses. For double-blind review, submit this archive rather than linking the manuscript to the public repository.
+The generated `dist/ODSafetyEval-anonymous-submission.zip` contains a clean source payload only. The builder excludes experiment artifacts, model files, benchmark payloads, calibration annotation data, local runtime binaries, IDE caches, build products, and version-control metadata; it also scans every archive member for host-specific absolute paths and email addresses. For double-blind review, submit this archive rather than linking the manuscript to the public repository.
 
 ## iPhone execution
 

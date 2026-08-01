@@ -54,6 +54,7 @@ EXCLUDED_COMPONENTS = frozenset(
 EXCLUDED_PREFIXES = (
     ("configs", "local"),
     ("data", "benchmarks"),
+    ("data", "calibration"),
     ("ios", "Vendor"),
 )
 EXCLUDED_FILENAMES = frozenset({".DS_Store"})
