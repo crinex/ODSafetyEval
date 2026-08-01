@@ -1,0 +1,21 @@
+name: release-check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -r requirements.txt
+      - run: make release-check
+      - run: make anonymous-release
+      - run: make anonymous-release-check
+      - run: make test
+      - run: make smoke

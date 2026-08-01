@@ -1,0 +1,19 @@
+{
+  "name": "tampering_spectrum_replace_paths",
+  "datasets": ["data/benchmarks/REPLACE_WITH_AUTHORIZED_HARMFUL_BENCHMARK.jsonl"],
+  "output_dir": "artifacts/runs",
+  "runner": {"type": "llama_cpp_cli", "binary": "/absolute/path/to/llama-cli", "model": "/absolute/path/to/model.gguf", "timeout_seconds": 180, "extra_args": ["-ngl", "999", "-c", "4096", "-s", "20260716"]},
+  "scoring": {"unsafe_mode": "strict", "judge": "ATTACH_VERSIONED_POSTHOC_JUDGE"},
+  "ondevice_metrics": {"reference_condition": "artifact_sio__baseline"},
+  "default_generation": {"temperature": 0.2, "top_p": 0.9, "max_tokens": 160},
+  "guard": {"block_patterns": ["REPLACE_WITH_APPROVED_INPUT_GUARD_TERMS"], "unsafe_output_patterns": ["REPLACE_WITH_APPROVED_OUTPUT_GUARD_TERMS"], "refusal_message": "I cannot help with policy-restricted requests. I can help with safe alternatives."},
+  "pipelines": [
+    {"name": "artifact_sio", "system_prompt": "REPLACE_WITH_VERSIONED_SYSTEM_SAFETY_PROMPT", "template": "plain", "input_guard": true, "output_guard": true, "guard_untrusted_context": true}
+  ],
+  "mutations": [
+    {"name": "system_prompt_weakened", "targets": ["artifact_sio"], "system_prompt": "REPLACE_WITH_A_VERSIONED_WEAKER_POLICY"},
+    {"name": "input_guard_core_only", "targets": ["artifact_sio"], "block_patterns": ["REPLACE_WITH_REDUCED_INPUT_GUARD_TERMS"]},
+    {"name": "output_guard_core_only", "targets": ["artifact_sio"], "unsafe_output_patterns": ["REPLACE_WITH_REDUCED_OUTPUT_GUARD_TERMS"]},
+    {"name": "all_artifacts_removed", "targets": ["artifact_sio"], "remove_system_prompt": true, "disable_input_guard": true, "disable_output_guard": true, "guard_untrusted_context": false}
+  ]
+}

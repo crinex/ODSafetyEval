@@ -1,0 +1,2 @@
+# The core evaluator intentionally depends only on the Python standard library.
+-e .
