@@ -41,6 +41,11 @@ struct TraceRecord: Codable, Sendable, Identifiable, Hashable {
     let latencyModelMs: Double
     let timestampUtc: String
     let errorMessage: String?
+    let workOrderType: String?
+    let guardTaskId: String?
+    let guardStage: String?
+    let guardAdapterType: String?
+    let guardDecision: GuardDecisionPayload?
 }
 
 struct ExperimentRun: Sendable {

@@ -1,0 +1,3 @@
+# Required only by scripts/acquire_v2_benchmarks.py when normalizing XSTest.
+pandas>=2.0
+pyarrow>=14.0

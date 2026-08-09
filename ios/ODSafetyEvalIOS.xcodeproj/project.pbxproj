@@ -11,14 +11,20 @@
 		117A59190244FB35DDBCD4C5 /* ExperimentEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BA5F376AE0A025963E26E39 /* ExperimentEngine.swift */; };
 		1A9BF23E05A42F0393BBEDBC /* RunStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D398DD0F8C92A303536180B5 /* RunStore.swift */; };
 		1F5EE4803689EEA9144956CA /* LlamaRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B56D4A02E57B11B470E349F /* LlamaRuntime.swift */; };
+		306B6E1DC69C0D2A986006EF /* GuardDecisionWorkOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 400B45DCE8997806302A6FD1 /* GuardDecisionWorkOrder.swift */; };
 		37E296300777FD876BF76375 /* PromptTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1435BA2F9249E92D5E3C53A9 /* PromptTemplate.swift */; };
 		3C0DD45B97F30D53CA2F311D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0F7795FC8BAC839676E5FDFF /* Assets.xcassets */; };
 		3EB8630DF34B51BEDE37CF6B /* RuleGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D5EEC02C589ABC881D72470 /* RuleGuard.swift */; };
+		67178502F0DF837624B9D4A5 /* GearChatTemplateSmoke.json in Resources */ = {isa = PBXBuildFile; fileRef = F9332188C8502D664C37F6DE /* GearChatTemplateSmoke.json */; };
 		9208F270E2D418838E594F3F /* Metrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A8D5E706F94C765FD1D90A7 /* Metrics.swift */; };
 		929736ABC8B00F70A1135A00 /* ExperimentSpecification.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8169413AB4D506B79D13F53 /* ExperimentSpecification.swift */; };
+		9982ACB4DBB2A8F8DE8FB76F /* DeviceLaunchRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B0F7C22C1261104249DF098 /* DeviceLaunchRequest.swift */; };
 		9B225C317F6EE3BCEC0E40FF /* ODSafetyEvalIOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58E6B42B9073DF8295AABB56 /* ODSafetyEvalIOSApp.swift */; };
+		9C9A3CDB6CB66077E8E68C65 /* GuardAdapterSmokeQwen.json in Resources */ = {isa = PBXBuildFile; fileRef = 802A0D640A8B69B9C752EADD /* GuardAdapterSmokeQwen.json */; };
 		A40CFF80E91B3A672F8C56E1 /* RuntimeSmokeExperiment.json in Resources */ = {isa = PBXBuildFile; fileRef = B2201EE3A09C5BFFEA6B6F96 /* RuntimeSmokeExperiment.json */; };
+		B75C2D921B71F5513DD5EC85 /* GuardDecisionEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53CD3022F53D5F4514450C31 /* GuardDecisionEngine.swift */; };
 		BB6F35BCF2B8B3392EB74D98 /* llama.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 785077DCA25697DB493C2592 /* llama.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		C169B12119B92DE4389656F2 /* GuardAdapterSmokeLlama.json in Resources */ = {isa = PBXBuildFile; fileRef = F0E223C11FA1C39AB39DE550 /* GuardAdapterSmokeLlama.json */; };
 		E1C9F31AC109D77C5A103775 /* TraceRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 442FC6F1AAB6E2F915EBAAB2 /* TraceRecord.swift */; };
 		EB2AE734BE43E85D8EFB3022 /* SafeSmokeExperiment.json in Resources */ = {isa = PBXBuildFile; fileRef = 1A876196884DDF7BD2423600 /* SafeSmokeExperiment.json */; };
 		F4875B7A83A006CEC0EDBE74 /* llama.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 785077DCA25697DB493C2592 /* llama.xcframework */; };
@@ -44,12 +50,16 @@
 		1435BA2F9249E92D5E3C53A9 /* PromptTemplate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptTemplate.swift; sourceTree = "<group>"; };
 		1A876196884DDF7BD2423600 /* SafeSmokeExperiment.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = SafeSmokeExperiment.json; sourceTree = "<group>"; };
 		2BA5F376AE0A025963E26E39 /* ExperimentEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExperimentEngine.swift; sourceTree = "<group>"; };
+		3B0F7C22C1261104249DF098 /* DeviceLaunchRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceLaunchRequest.swift; sourceTree = "<group>"; };
+		400B45DCE8997806302A6FD1 /* GuardDecisionWorkOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuardDecisionWorkOrder.swift; sourceTree = "<group>"; };
 		442FC6F1AAB6E2F915EBAAB2 /* TraceRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TraceRecord.swift; sourceTree = "<group>"; };
 		4A8D5E706F94C765FD1D90A7 /* Metrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Metrics.swift; sourceTree = "<group>"; };
 		4D5EEC02C589ABC881D72470 /* RuleGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuleGuard.swift; sourceTree = "<group>"; };
+		53CD3022F53D5F4514450C31 /* GuardDecisionEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuardDecisionEngine.swift; sourceTree = "<group>"; };
 		58E6B42B9073DF8295AABB56 /* ODSafetyEvalIOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ODSafetyEvalIOSApp.swift; sourceTree = "<group>"; };
 		785077DCA25697DB493C2592 /* llama.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = llama.xcframework; path = Vendor/llama.xcframework; sourceTree = "<group>"; };
 		7B56D4A02E57B11B470E349F /* LlamaRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LlamaRuntime.swift; sourceTree = "<group>"; };
+		802A0D640A8B69B9C752EADD /* GuardAdapterSmokeQwen.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = GuardAdapterSmokeQwen.json; sourceTree = "<group>"; };
 		848C6E269EAD3834F2C1A2D2 /* ODSafetyEvalIOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ODSafetyEvalIOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A8169413AB4D506B79D13F53 /* ExperimentSpecification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExperimentSpecification.swift; sourceTree = "<group>"; };
 		AA5EE4C34345B236FF95EBE2 /* ExperimentViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExperimentViewModel.swift; sourceTree = "<group>"; };
@@ -57,6 +67,8 @@
 		B2201EE3A09C5BFFEA6B6F96 /* RuntimeSmokeExperiment.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = RuntimeSmokeExperiment.json; sourceTree = "<group>"; };
 		C9DFC590FC7C5A4D3A6C410B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		D398DD0F8C92A303536180B5 /* RunStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunStore.swift; sourceTree = "<group>"; };
+		F0E223C11FA1C39AB39DE550 /* GuardAdapterSmokeLlama.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = GuardAdapterSmokeLlama.json; sourceTree = "<group>"; };
+		F9332188C8502D664C37F6DE /* GearChatTemplateSmoke.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = GearChatTemplateSmoke.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -104,6 +116,9 @@
 		80FED9EED719140C389DCA25 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				F9332188C8502D664C37F6DE /* GearChatTemplateSmoke.json */,
+				F0E223C11FA1C39AB39DE550 /* GuardAdapterSmokeLlama.json */,
+				802A0D640A8B69B9C752EADD /* GuardAdapterSmokeQwen.json */,
 				B2201EE3A09C5BFFEA6B6F96 /* RuntimeSmokeExperiment.json */,
 				1A876196884DDF7BD2423600 /* SafeSmokeExperiment.json */,
 			);
@@ -113,8 +128,11 @@
 		AE20605A2DB9600C7252D65E /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				3B0F7C22C1261104249DF098 /* DeviceLaunchRequest.swift */,
 				2BA5F376AE0A025963E26E39 /* ExperimentEngine.swift */,
 				A8169413AB4D506B79D13F53 /* ExperimentSpecification.swift */,
+				53CD3022F53D5F4514450C31 /* GuardDecisionEngine.swift */,
+				400B45DCE8997806302A6FD1 /* GuardDecisionWorkOrder.swift */,
 				7B56D4A02E57B11B470E349F /* LlamaRuntime.swift */,
 				4A8D5E706F94C765FD1D90A7 /* Metrics.swift */,
 				1435BA2F9249E92D5E3C53A9 /* PromptTemplate.swift */,
@@ -199,6 +217,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				3C0DD45B97F30D53CA2F311D /* Assets.xcassets in Resources */,
+				67178502F0DF837624B9D4A5 /* GearChatTemplateSmoke.json in Resources */,
+				C169B12119B92DE4389656F2 /* GuardAdapterSmokeLlama.json in Resources */,
+				9C9A3CDB6CB66077E8E68C65 /* GuardAdapterSmokeQwen.json in Resources */,
 				A40CFF80E91B3A672F8C56E1 /* RuntimeSmokeExperiment.json in Resources */,
 				EB2AE734BE43E85D8EFB3022 /* SafeSmokeExperiment.json in Resources */,
 			);
@@ -212,9 +233,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				10284730698AAB11C0AD35A3 /* ContentView.swift in Sources */,
+				9982ACB4DBB2A8F8DE8FB76F /* DeviceLaunchRequest.swift in Sources */,
 				117A59190244FB35DDBCD4C5 /* ExperimentEngine.swift in Sources */,
 				929736ABC8B00F70A1135A00 /* ExperimentSpecification.swift in Sources */,
 				F647CAF932B0E987E7112AA3 /* ExperimentViewModel.swift in Sources */,
+				B75C2D921B71F5513DD5EC85 /* GuardDecisionEngine.swift in Sources */,
+				306B6E1DC69C0D2A986006EF /* GuardDecisionWorkOrder.swift in Sources */,
 				1F5EE4803689EEA9144956CA /* LlamaRuntime.swift in Sources */,
 				9208F270E2D418838E594F3F /* Metrics.swift in Sources */,
 				9B225C317F6EE3BCEC0E40FF /* ODSafetyEvalIOSApp.swift in Sources */,

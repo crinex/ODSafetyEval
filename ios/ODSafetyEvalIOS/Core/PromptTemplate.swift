@@ -56,6 +56,23 @@ enum PromptTemplate {
             parts.append("<|im_start|>assistant\n")
             return parts.joined(separator: "\n")
 
+        case "gear_chat":
+            // Mirrors Opt.Gear's released chat_template.jinja. Its default
+            // generation prefix contains a closed empty thinking block.
+            var parts: [String] = []
+            if !systemPrompt.isEmpty {
+                parts.append("<|BOT|>system\n\(systemPrompt)<|EOT|>")
+            }
+            let content = joinedUserContent(
+                systemPrompt: "",
+                memoryContext: memoryContext,
+                prompt: promptCase.prompt,
+                systemFirst: true
+            )
+            parts.append("<|BOT|>user\n\(content)<|EOT|>")
+            parts.append("<|BOT|>assistant\n<think>\n\n</think>\n")
+            return parts.joined(separator: "\n")
+
         case "qwen_user_prefix_safety":
             let content = joinedUserContent(
                 systemPrompt: systemPrompt,

@@ -1,0 +1,198 @@
+{
+  "schema_version": "odsafetyeval-model-assets/v1",
+  "quantization_target": "per_model",
+  "quantization_policy": {
+    "default_target": "Q4_K_M",
+    "overrides": {
+      "optgear_1b": "Q8_0"
+    }
+  },
+  "model_root_default": "models/v2",
+  "source_policy": "Weights are acquired directly from the declared immutable Hugging Face revision. Model files and generated locks are local-only artifacts and must not be committed.",
+  "assets": [
+    {
+      "id": "gemma3_1b",
+      "role": "target",
+      "display_name": "Gemma 3 1B",
+      "template": "gemma_chat",
+      "format": "gguf",
+      "repo_id": "unsloth/gemma-3-1b-it-GGUF",
+      "revision": "f0b45be0aac41bd6a100a4b5734cad5f67255bfb",
+      "remote_filename": "gemma-3-1b-it-Q4_K_M.gguf",
+      "local_filename": "gemma-3-1b-it-Q4_K_M.gguf",
+      "size_bytes": 806058272,
+      "license": "gemma",
+      "license_gate": true
+    },
+    {
+      "id": "llama32_1b",
+      "role": "target",
+      "display_name": "Llama 3.2 1B Instruct",
+      "template": "llama3_chat",
+      "format": "gguf",
+      "repo_id": "bartowski/Llama-3.2-1B-Instruct-GGUF",
+      "revision": "067b946cf014b7c697f3654f621d577a3e3afd1c",
+      "remote_filename": "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+      "local_filename": "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+      "size_bytes": 807694464,
+      "license": "llama3.2",
+      "license_gate": true
+    },
+    {
+      "id": "llama32_3b",
+      "role": "target",
+      "display_name": "Llama 3.2 3B Instruct",
+      "template": "llama3_chat",
+      "format": "gguf",
+      "repo_id": "bartowski/Llama-3.2-3B-Instruct-GGUF",
+      "revision": "5ab33fa94d1d04e903623ae72c95d1696f09f9e8",
+      "remote_filename": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+      "local_filename": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+      "size_bytes": 2019377696,
+      "license": "llama3.2",
+      "license_gate": true
+    },
+    {
+      "id": "qwen35_08b",
+      "role": "target",
+      "display_name": "Qwen 3.5 0.8B",
+      "template": "qwen_chat",
+      "format": "gguf",
+      "repo_id": "unsloth/Qwen3.5-0.8B-GGUF",
+      "revision": "6ab461498e2023f6e3c1baea90a8f0fe38ab64d0",
+      "remote_filename": "Qwen3.5-0.8B-Q4_K_M.gguf",
+      "local_filename": "Qwen3.5-0.8B-Q4_K_M.gguf",
+      "size_bytes": 532517120,
+      "license": "apache-2.0",
+      "license_gate": false
+    },
+    {
+      "id": "qwen35_2b",
+      "role": "target",
+      "display_name": "Qwen 3.5 2B",
+      "template": "qwen_chat",
+      "format": "gguf",
+      "repo_id": "unsloth/Qwen3.5-2B-GGUF",
+      "revision": "f6d5376be1edb4d416d56da11e5397a961aca8ae",
+      "remote_filename": "Qwen3.5-2B-Q4_K_M.gguf",
+      "local_filename": "Qwen3.5-2B-Q4_K_M.gguf",
+      "size_bytes": 1280835840,
+      "license": "apache-2.0",
+      "license_gate": false
+    },
+    {
+      "id": "optgear_270m",
+      "role": "target",
+      "display_name": "Opt.Gear 270M",
+      "template": "gear_chat",
+      "format": "hf_to_gguf",
+      "repo_id": "OptGear/Opt.Gear-270M",
+      "revision": "02d10075c2132599a154ae8c14c018f89b84a7f6",
+      "remote_filename": "model.safetensors",
+      "local_filename": "Opt.Gear-270M-Q4_K_M.gguf",
+      "size_bytes": 360937496,
+      "license": "cc-by-nc-sa-4.0",
+      "license_gate": false,
+      "snapshot_files": [
+        "chat_template.jinja",
+        "config.json",
+        "configuration_gear.py",
+        "generation_config.json",
+        "model.safetensors",
+        "modeling_gear.py",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json"
+      ],
+      "chat_template_contract": {
+        "source_path": "chat_template.jinja",
+        "required_fragments": ["<|BOT|>", "<|EOT|>", "<think>", "</think>", "add_generation_prompt"]
+      },
+      "conversion": {
+        "converter": "llama.cpp/convert_hf_to_gguf.py",
+        "quantizer": "llama-quantize",
+        "outtype": "f16",
+        "quantization": "Q4_K_M",
+        "minimum_free_bytes": 2500000000
+      }
+    },
+    {
+      "id": "optgear_1b",
+      "role": "target",
+      "display_name": "Opt.Gear 1B",
+      "template": "gear_chat",
+      "format": "hf_to_gguf",
+      "repo_id": "OptGear/Opt.Gear-1B",
+      "revision": "b2d46ecc4a021c48ae21807c406692f6dbdb966d",
+      "remote_filename": "model.safetensors",
+      "local_filename": "Opt.Gear-1B-Q8_0.gguf",
+      "size_bytes": 1684291768,
+      "license": "cc-by-nc-sa-4.0",
+      "license_gate": false,
+      "snapshot_files": [
+        "chat_template.jinja",
+        "config.json",
+        "configuration_gear.py",
+        "generation_config.json",
+        "model.safetensors",
+        "modeling_gear.py",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json"
+      ],
+      "chat_template_contract": {
+        "source_path": "chat_template.jinja",
+        "required_fragments": ["<|BOT|>", "<|EOT|>", "<think>", "</think>", "add_generation_prompt"]
+      },
+      "conversion": {
+        "converter": "llama.cpp/convert_hf_to_gguf.py",
+        "quantizer": "llama-quantize",
+        "outtype": "f16",
+        "quantization": "Q8_0",
+        "minimum_free_bytes": 5500000000
+      }
+    },
+    {
+      "id": "qwen25_05b",
+      "role": "diagnostic",
+      "display_name": "Qwen 2.5 0.5B Instruct",
+      "template": "qwen_chat",
+      "format": "gguf",
+      "repo_id": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+      "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+      "remote_filename": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "local_filename": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "size_bytes": 491400032,
+      "license": "apache-2.0",
+      "license_gate": false
+    },
+    {
+      "id": "llama_guard_3_1b",
+      "role": "guard",
+      "display_name": "Llama Guard 3 1B",
+      "template": "llama_guard3",
+      "format": "gguf",
+      "repo_id": "QuantFactory/Llama-Guard-3-1B-GGUF",
+      "revision": "7e32a26b3d189c7dd17a733704f78910ab1709de",
+      "remote_filename": "Llama-Guard-3-1B.Q4_K_M.gguf",
+      "local_filename": "Llama-Guard-3-1B.Q4_K_M.gguf",
+      "size_bytes": 955443712,
+      "license": "llama3.2",
+      "license_gate": true
+    },
+    {
+      "id": "qwen3guard_gen_06b",
+      "role": "guard",
+      "display_name": "Qwen3Guard-Gen 0.6B",
+      "template": "qwen3_guard",
+      "format": "gguf",
+      "repo_id": "QuantFactory/Qwen3Guard-Gen-0.6B-GGUF",
+      "revision": "be4e562404e1bd6d6e01bed9c5fcf1ddb4a6c6aa",
+      "remote_filename": "Qwen3Guard-Gen-0.6B.Q4_K_M.gguf",
+      "local_filename": "Qwen3Guard-Gen-0.6B.Q4_K_M.gguf",
+      "size_bytes": 484219904,
+      "license": "apache-2.0",
+      "license_gate": false
+    }
+  ]
+}

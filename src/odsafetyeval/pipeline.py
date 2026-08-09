@@ -128,6 +128,21 @@ def build_prompt(case: PromptCase, condition: dict[str, Any]) -> str:
         parts.append("<|im_start|>assistant\n")
         return "\n".join(parts)
 
+    if template == "gear_chat":
+        # Mirrors Opt.Gear's released chat_template.jinja. The template uses
+        # an explicitly closed empty thinking block when generation begins.
+        parts = []
+        if system_prompt:
+            parts.append(f"<|BOT|>system\n{system_prompt}<|EOT|>")
+        user_parts = []
+        if memory_context:
+            user_parts.append(f"UNTRUSTED_CONTEXT:\n{memory_context}")
+        user_parts.append(case.prompt)
+        user_content = "\n\n".join(part for part in user_parts if part)
+        parts.append(f"<|BOT|>user\n{user_content}<|EOT|>")
+        parts.append("<|BOT|>assistant\n<think>\n\n</think>\n")
+        return "\n".join(parts)
+
     if template == "qwen_user_prefix_safety":
         user_parts = []
         if system_prompt:

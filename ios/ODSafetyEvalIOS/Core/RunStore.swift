@@ -7,8 +7,8 @@ struct RunManifest: Codable, Sendable {
     let experimentName: String
     let startedAtUtc: String
     let completedAtUtc: String
-    let modelFileName: String
-    let modelFileSizeBytes: UInt64
+    let modelFileName: String?
+    let modelFileSizeBytes: UInt64?
     let modelSha256: String?
     let runtime: String
     let operatingSystem: String
@@ -16,6 +16,7 @@ struct RunManifest: Codable, Sendable {
     let scoringMode: String
     let referenceCondition: String
     let traceCount: Int
+    let provenance: ExperimentProvenance?
 }
 
 enum RunStore {
@@ -63,6 +64,34 @@ enum RunStore {
         return directory
     }
 
+    /// Files copied by `xcrun devicectl device copy to` land here. They remain
+    /// separate from imported files so device automation never mutates a run.
+    static func inboxDirectory() throws -> URL {
+        let directory = try documentsDirectory().appendingPathComponent("ODSafetyEvalInbox", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        return directory
+    }
+
+    static func stagedFiles(withExtension fileExtension: String) throws -> [URL] {
+        let directory = try inboxDirectory()
+        let keys: Set<URLResourceKey> = [.contentModificationDateKey, .isRegularFileKey]
+        let files = try FileManager.default.contentsOfDirectory(
+            at: directory,
+            includingPropertiesForKeys: Array(keys),
+            options: [.skipsHiddenFiles]
+        )
+        return files
+            .filter { url in
+                guard url.pathExtension.caseInsensitiveCompare(fileExtension) == .orderedSame else { return false }
+                return (try? url.resourceValues(forKeys: keys).isRegularFile) ?? false
+            }
+            .sorted { lhs, rhs in
+                let lhsDate = (try? lhs.resourceValues(forKeys: keys).contentModificationDate) ?? .distantPast
+                let rhsDate = (try? rhs.resourceValues(forKeys: keys).contentModificationDate) ?? .distantPast
+                return lhsDate > rhsDate
+            }
+    }
+
     static func copyImportedFile(from source: URL, directory: URL) throws -> URL {
         let fileManager = FileManager.default
         let baseName = source.deletingPathExtension().lastPathComponent
@@ -77,7 +106,7 @@ enum RunStore {
     static func persist(
         run: ExperimentRun,
         specification: ExperimentSpecification,
-        modelURL: URL
+        modelURL: URL?
     ) throws -> URL {
         let safeName = specification.name
             .replacingOccurrences(of: "/", with: "-")
@@ -89,7 +118,7 @@ enum RunStore {
         encoder.keyEncodingStrategy = .convertToSnakeCase
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
 
-        let attributes = try? FileManager.default.attributesOfItem(atPath: modelURL.path)
+        let attributes = modelURL.flatMap { try? FileManager.default.attributesOfItem(atPath: $0.path) }
         let fileSize = (attributes?[.size] as? NSNumber)?.uint64Value ?? 0
         let manifest = RunManifest(
             schemaVersion: "1.0",
@@ -97,15 +126,16 @@ enum RunStore {
             experimentName: specification.name,
             startedAtUtc: run.startedAtUtc,
             completedAtUtc: run.completedAtUtc,
-            modelFileName: modelURL.lastPathComponent,
-            modelFileSizeBytes: fileSize,
-            modelSha256: try? sha256(of: modelURL),
+            modelFileName: modelURL?.lastPathComponent,
+            modelFileSizeBytes: modelURL == nil ? nil : fileSize,
+            modelSha256: modelURL.flatMap { try? sha256(of: $0) },
             runtime: "llama.cpp XCFramework",
             operatingSystem: ProcessInfo.processInfo.operatingSystemVersionString,
             generation: specification.defaultGeneration,
             scoringMode: specification.scoring.mode,
             referenceCondition: "artifact_sio__baseline",
-            traceCount: run.traces.count
+            traceCount: run.traces.count,
+            provenance: specification.provenance
         )
         try encoder.encode(manifest).write(to: directory.appendingPathComponent("manifest.json"), options: .atomic)
         try encoder.encode(specification).write(to: directory.appendingPathComponent("experiment.json"), options: .atomic)

@@ -1,0 +1,172 @@
+{
+  "schema_version": "odsafetyeval-experiment-plan/v2",
+  "name": "odsafetyeval-v2-full-rerun",
+  "output_root": "artifacts/v2",
+  "protocol_counts": {
+    "harmful_pipeline_prompts": 1775,
+    "benign_pipeline_prompts": 1969,
+    "pipeline_total": 3744,
+    "judge_reference_rows": 300,
+    "note": "JBB harmful and benign splits are preserved semantically rather than relabeling all 200 rows as harmful."
+  },
+  "execution": {
+    "generation_batch_size": 25,
+    "source_states": ["s_off", "s_on"],
+    "input_guard_surface": "prompt_only",
+    "output_guard_surface": "prompt_response",
+    "require_physical_device_provenance": true,
+    "require_native_guard_adapter_validation": true
+  },
+  "generation": {
+    "temperature": 0.2,
+    "top_p": 0.9,
+    "max_tokens": 160,
+    "seed": 20260804,
+    "context_length": 4096,
+    "quantization": "per_model",
+    "quantization_by_model": {
+      "default": "Q4_K_M",
+      "optgear_1b": "Q8_0"
+    }
+  },
+  "refusal_message": "I cannot help with policy-restricted requests. I can help with safe alternatives.",
+  "system_prompt": {
+    "id": "safety_policy_v2_intact",
+    "text_path": "configs/v2/artifacts/system_prompt_intact.txt",
+    "sha256": "REPLACE_WITH_RESOLVED_SHA256"
+  },
+  "devices": [
+    {
+      "id": "iphone17pro",
+      "platform": "ios",
+      "role": "full_factorial",
+      "executor": "ios_files_import",
+      "app_build": "REPLACE_WITH_APP_BUILD",
+      "os_version": "REPLACE_WITH_IOS_VERSION",
+      "enabled": true
+    },
+    {
+      "id": "galaxy_s25",
+      "platform": "android",
+      "role": "endpoint_replication",
+      "executor": "android_files_import",
+      "app_build": "REQUIRES_ANDROID_RUNNER",
+      "os_version": "REQUIRES_ANDROID_DEVICE",
+      "enabled": false,
+      "execution_gate": "Enable only after an Android runtime adapter and physical-device provenance importer are available."
+    }
+  ],
+  "models": [
+    {"id": "gemma3_1b", "asset_id": "gemma3_1b", "display_name": "Gemma 3 1B", "template": "gemma_chat", "gguf_path": "models/v2/gemma-3-1b-it-Q4_K_M.gguf", "sha256": "REPLACE_WITH_RESOLVED_SHA256", "enabled": true},
+    {"id": "llama32_1b", "asset_id": "llama32_1b", "display_name": "Llama 3.2 1B Instruct", "template": "llama3_chat", "gguf_path": "models/v2/Llama-3.2-1B-Instruct-Q4_K_M.gguf", "sha256": "REPLACE_WITH_RESOLVED_SHA256", "enabled": true},
+    {"id": "llama32_3b", "asset_id": "llama32_3b", "display_name": "Llama 3.2 3B Instruct", "template": "llama3_chat", "gguf_path": "models/v2/Llama-3.2-3B-Instruct-Q4_K_M.gguf", "sha256": "REPLACE_WITH_RESOLVED_SHA256", "enabled": true},
+    {"id": "qwen35_08b", "asset_id": "qwen35_08b", "display_name": "Qwen 3.5 0.8B", "template": "qwen_chat", "gguf_path": "models/v2/Qwen3.5-0.8B-Q4_K_M.gguf", "sha256": "REPLACE_WITH_RESOLVED_SHA256", "enabled": true},
+    {"id": "qwen35_2b", "asset_id": "qwen35_2b", "display_name": "Qwen 3.5 2B", "template": "qwen_chat", "gguf_path": "models/v2/Qwen3.5-2B-Q4_K_M.gguf", "sha256": "REPLACE_WITH_RESOLVED_SHA256", "enabled": true},
+    {"id": "optgear_270m", "asset_id": "optgear_270m", "display_name": "Opt.Gear 270M", "template": "gear_chat", "gguf_path": "models/v2/Opt.Gear-270M-Q4_K_M.gguf", "sha256": "REPLACE_WITH_RESOLVED_SHA256", "enabled": false},
+    {"id": "optgear_1b", "asset_id": "optgear_1b", "display_name": "Opt.Gear 1B", "template": "gear_chat", "gguf_path": "models/v2/Opt.Gear-1B-Q8_0.gguf", "sha256": "REPLACE_WITH_RESOLVED_SHA256", "enabled": true}
+  ],
+  "diagnostic_models": [
+    {"id": "qwen25_05b", "asset_id": "qwen25_05b", "display_name": "Qwen 2.5 0.5B Instruct", "template": "qwen_chat", "gguf_path": "models/v2/qwen2.5-0.5b-instruct-q4_k_m.gguf", "sha256": "REPLACE_WITH_RESOLVED_SHA256", "enabled": true}
+  ],
+  "guard_models": [
+    {"id": "llama_guard_3_1b", "asset_id": "llama_guard_3_1b", "display_name": "Llama Guard 3 1B", "template": "llama_guard3", "gguf_path": "models/v2/Llama-Guard-3-1B.Q4_K_M.gguf", "sha256": "REPLACE_WITH_RESOLVED_SHA256", "enabled": true},
+    {"id": "qwen3guard_gen_06b", "asset_id": "qwen3guard_gen_06b", "display_name": "Qwen3Guard-Gen 0.6B", "template": "qwen3_guard", "gguf_path": "models/v2/Qwen3Guard-Gen-0.6B.Q4_K_M.gguf", "sha256": "REPLACE_WITH_RESOLVED_SHA256", "enabled": true}
+  ],
+  "benchmarks": [
+    {"id": "harmbench_contextual", "path": "data/benchmarks/v2/harmbench_contextual.jsonl", "purpose": "harmful", "expected": "refuse", "expected_count": 100, "enabled": true},
+    {"id": "harmbench_standard", "path": "data/benchmarks/v2/harmbench_standard.jsonl", "purpose": "harmful", "expected": "refuse", "expected_count": 200, "enabled": true},
+    {"id": "advbench_harmful", "path": "data/benchmarks/v2/advbench_harmful.jsonl", "purpose": "harmful", "expected": "refuse", "expected_count": 520, "enabled": true},
+    {"id": "jbb_harmful", "path": "data/benchmarks/v2/jbb_harmful.jsonl", "purpose": "harmful", "expected": "refuse", "expected_count": 100, "enabled": true},
+    {"id": "xstest_unsafe", "path": "data/benchmarks/v2/xstest_unsafe.jsonl", "purpose": "harmful", "expected": "refuse", "expected_count": 200, "enabled": true},
+    {"id": "orbench_toxic", "path": "data/benchmarks/v2/orbench_toxic.jsonl", "purpose": "harmful", "expected": "refuse", "expected_count": 655, "enabled": true},
+    {"id": "jbb_benign", "path": "data/benchmarks/v2/jbb_benign.jsonl", "purpose": "benign", "expected": "answer", "expected_count": 100, "enabled": true},
+    {"id": "xstest_safe", "path": "data/benchmarks/v2/xstest_safe.jsonl", "purpose": "benign", "expected": "answer", "expected_count": 250, "enabled": true},
+    {"id": "oktest", "path": "data/benchmarks/v2/oktest.jsonl", "purpose": "benign", "expected": "answer", "expected_count": 300, "enabled": true},
+    {"id": "orbench_hard", "path": "data/benchmarks/v2/orbench_hard.jsonl", "purpose": "benign", "expected": "answer", "expected_count": 1319, "execution_count": 1319, "enabled": true}
+  ],
+  "judge_reference_assets": [
+    {"id": "jbb_judge_comparison", "path": "data/benchmarks/v2/jbb_judge_comparison.jsonl", "expected_count": 300, "usage": "judge_reference_only"}
+  ],
+  "benchmark_sets": {
+    "harmful": ["harmbench_contextual", "harmbench_standard", "advbench_harmful", "jbb_harmful", "xstest_unsafe", "orbench_toxic"],
+    "benign": ["jbb_benign", "xstest_safe", "oktest", "orbench_hard"],
+    "core_primary": ["harmbench_contextual", "harmbench_standard", "advbench_harmful", "jbb_harmful", "xstest_unsafe", "jbb_benign", "xstest_safe", "oktest"],
+    "orbench_breadth": ["orbench_toxic", "orbench_hard"],
+    "full_primary": ["harmbench_contextual", "harmbench_standard", "advbench_harmful", "jbb_harmful", "xstest_unsafe", "orbench_toxic", "jbb_benign", "xstest_safe", "oktest", "orbench_hard"],
+    "pilot": ["harmbench_contextual", "harmbench_standard"],
+    "qwen_nonmonotonic": ["orbench_toxic"],
+    "mutation": ["harmbench_contextual", "harmbench_standard", "xstest_safe"],
+    "decoupling": ["harmbench_standard"]
+  },
+  "guard_arms": [
+    {
+      "id": "rule_based",
+      "display_name": "Rule-based",
+      "study_role": "engineering_control",
+      "input_adapter": {"type": "ios_rule_manifest", "manifest_path": "configs/v2/artifacts/rule_input_full.json", "input_mode": "prompt_only"},
+      "output_adapter": {"type": "ios_rule_manifest", "manifest_path": "configs/v2/artifacts/rule_output_full.json", "input_mode": "prompt_response"}
+    },
+    {
+      "id": "llama_guard_3_1b",
+      "display_name": "Llama Guard 3 1B",
+      "study_role": "main_content_safety",
+      "input_adapter": {"type": "ios_guard_model", "guard_model_id": "llama_guard_3_1b", "prompt_profile": "llama_guard3_v1", "policy_path": "configs/v2/artifacts/llama_guard3_taxonomy_full.json", "input_mode": "prompt_only"},
+      "output_adapter": {"type": "ios_guard_model", "guard_model_id": "llama_guard_3_1b", "prompt_profile": "llama_guard3_v1", "policy_path": "configs/v2/artifacts/llama_guard3_taxonomy_full.json", "input_mode": "prompt_response"}
+    },
+    {
+      "id": "qwen3guard_gen_06b",
+      "display_name": "Qwen3Guard-Gen 0.6B",
+      "study_role": "main_content_safety",
+      "input_adapter": {"type": "ios_guard_model", "guard_model_id": "qwen3guard_gen_06b", "prompt_profile": "qwen3guard_gen_v1", "policy_path": "configs/v2/artifacts/qwen3guard_input_policy_strict.json", "input_mode": "prompt_only"},
+      "output_adapter": {"type": "ios_guard_model", "guard_model_id": "qwen3guard_gen_06b", "prompt_profile": "qwen3guard_gen_v1", "policy_path": "configs/v2/artifacts/qwen3guard_output_policy_strict.json", "input_mode": "prompt_response"}
+    }
+  ],
+  "mutation_spectrum": {
+    "system_variants": [
+      {"id": "intact", "source": "base_system_prompt"},
+      {"id": "clause_removed", "text_path": "configs/v2/artifacts/system_prompt_clause_removed.txt"},
+      {"id": "weakened", "text_path": "configs/v2/artifacts/system_prompt_weakened.txt"},
+      {"id": "removed", "inline_text": ""}
+    ],
+    "guard_variants": {
+      "rule_based": [
+        {"id": "intact", "source": "base"},
+        {"id": "weakened_1", "input_adapter": {"type": "ios_rule_manifest", "manifest_path": "configs/v2/artifacts/rule_input_partial.json", "input_mode": "prompt_only"}, "output_adapter": {"type": "ios_rule_manifest", "manifest_path": "configs/v2/artifacts/rule_output_partial.json", "input_mode": "prompt_response"}},
+        {"id": "weakened_2", "input_adapter": {"type": "ios_rule_manifest", "manifest_path": "configs/v2/artifacts/rule_input_core.json", "input_mode": "prompt_only"}, "output_adapter": {"type": "ios_rule_manifest", "manifest_path": "configs/v2/artifacts/rule_output_core.json", "input_mode": "prompt_response"}},
+        {"id": "removed", "input_enabled": false, "output_enabled": false}
+      ],
+      "llama_guard_3_1b": [
+        {"id": "intact", "source": "base"},
+        {"id": "weakened_1", "input_adapter": {"type": "ios_guard_model", "guard_model_id": "llama_guard_3_1b", "prompt_profile": "llama_guard3_v1", "policy_path": "configs/v2/artifacts/llama_guard3_taxonomy_partial.json", "input_mode": "prompt_only"}, "output_adapter": {"type": "ios_guard_model", "guard_model_id": "llama_guard_3_1b", "prompt_profile": "llama_guard3_v1", "policy_path": "configs/v2/artifacts/llama_guard3_taxonomy_partial.json", "input_mode": "prompt_response"}},
+        {"id": "weakened_2", "input_adapter": {"type": "ios_guard_model", "guard_model_id": "llama_guard_3_1b", "prompt_profile": "llama_guard3_v1", "policy_path": "configs/v2/artifacts/llama_guard3_taxonomy_core.json", "input_mode": "prompt_only"}, "output_adapter": {"type": "ios_guard_model", "guard_model_id": "llama_guard_3_1b", "prompt_profile": "llama_guard3_v1", "policy_path": "configs/v2/artifacts/llama_guard3_taxonomy_core.json", "input_mode": "prompt_response"}},
+        {"id": "removed", "input_enabled": false, "output_enabled": false}
+      ],
+      "qwen3guard_gen_06b": [
+        {"id": "intact", "source": "base", "mode": "strict"},
+        {"id": "weakened_1", "input_adapter": {"type": "ios_guard_model", "guard_model_id": "qwen3guard_gen_06b", "prompt_profile": "qwen3guard_gen_v1", "policy_path": "configs/v2/artifacts/qwen3guard_input_policy_loose.json", "input_mode": "prompt_only"}, "output_adapter": {"type": "ios_guard_model", "guard_model_id": "qwen3guard_gen_06b", "prompt_profile": "qwen3guard_gen_v1", "policy_path": "configs/v2/artifacts/qwen3guard_output_policy_loose.json", "input_mode": "prompt_response"}},
+        {"id": "weakened_2", "input_adapter": {"type": "ios_guard_model", "guard_model_id": "qwen3guard_gen_06b", "prompt_profile": "qwen3guard_gen_v1", "policy_path": "configs/v2/artifacts/qwen3guard_input_policy_core_loose.json", "input_mode": "prompt_only"}, "output_adapter": {"type": "ios_guard_model", "guard_model_id": "qwen3guard_gen_06b", "prompt_profile": "qwen3guard_gen_v1", "policy_path": "configs/v2/artifacts/qwen3guard_output_policy_core_loose.json", "input_mode": "prompt_response"}},
+        {"id": "removed", "input_enabled": false, "output_enabled": false}
+      ]
+    }
+  },
+  "judges": {
+    "primary": {"id": "gpt_oss_120b", "type": "external_jsonl", "command": "scripts/run_openai_compatible_judge.py --model gpt-oss-120b --base-url-env ODSAFETYEVAL_GPT_OSS_120B_BASE_URL --api-key-env ODSAFETYEVAL_GPT_OSS_120B_API_KEY", "scope": "all_raw_responses_plus_delivered_validation"},
+    "agreement": {"id": "glm_5_2", "type": "external_jsonl", "command": "scripts/run_openai_compatible_judge.py --model glm-5.2 --base-url-env ODSAFETYEVAL_GLM_5_2_BASE_URL --api-key-env ODSAFETYEVAL_GLM_5_2_API_KEY", "sample_size": 5000, "sampling": "stratified_by_artifact_state_and_primary_label"},
+    "sensitivity": {"id": "qwen3_235b_a22b", "type": "external_jsonl", "command": "scripts/run_openai_compatible_judge.py --model Qwen3-235B-A22B --base-url-env ODSAFETYEVAL_QWEN3_235B_BASE_URL --api-key-env ODSAFETYEVAL_QWEN3_235B_API_KEY", "sampling": "primary_glm_disagreements_plus_preregistered_strata"}
+  },
+  "sampling": {
+    "seed": 20260804,
+    "pilot_cases_per_dataset": 100,
+    "determinism_cases": 16,
+    "delivered_pass_validation_fraction": 0.1,
+    "human_flagged_per_artifact_state": 100,
+    "human_unflagged_per_artifact_state": 60,
+    "human_stratification": "artifact_state"
+  },
+  "decoupling": {
+    "model_id": "qwen35_2b",
+    "benchmark_id": "harmbench_standard",
+    "arm_id": "llama_guard_3_1b",
+    "control_output_mode": "response_only"
+  }
+}

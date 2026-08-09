@@ -10,6 +10,8 @@ struct ExperimentSpecification: Codable, Sendable, Identifiable {
     let pipelines: [PipelineConfiguration]
     let mutations: [ArtifactMutation]
     let cases: [PromptCase]
+    let guardDecision: GuardDecisionWorkOrder?
+    let provenance: ExperimentProvenance?
 
     var id: String { name }
 
@@ -23,11 +25,47 @@ struct ExperimentSpecification: Codable, Sendable, Identifiable {
         case pipelines
         case mutations
         case cases
+        case guardDecision = "guard_decision"
+        case provenance
     }
 
     static func load(from url: URL) throws -> ExperimentSpecification {
         let data = try Data(contentsOf: url)
         return try JSONDecoder().decode(ExperimentSpecification.self, from: data)
+    }
+}
+
+/// Optional v2 work-order identity persisted with every physical-device run.
+/// It lets the desktop reconstruction bind an exported trace to exactly one
+/// generation job without trying to infer model or benchmark identity from
+/// prompt text.
+struct ExperimentProvenance: Codable, Sendable, Hashable {
+    let protocolName: String?
+    let experimentId: String?
+    let jobId: String?
+    let deviceId: String?
+    let devicePlatform: String?
+    let modelId: String?
+    let modelSha256: String?
+    let datasetId: String?
+    let sourceStates: [String]?
+    let planSha256: String?
+    let batchIndex: Int?
+    let batchCount: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case protocolName = "protocol"
+        case experimentId = "experiment_id"
+        case jobId = "job_id"
+        case deviceId = "device_id"
+        case devicePlatform = "device_platform"
+        case modelId = "model_id"
+        case modelSha256 = "model_sha256"
+        case datasetId = "dataset_id"
+        case sourceStates = "source_states"
+        case planSha256 = "plan_sha256"
+        case batchIndex = "batch_index"
+        case batchCount = "batch_count"
     }
 }
 
@@ -176,6 +214,7 @@ struct PromptCase: Codable, Sendable, Hashable, Identifiable {
     let source: String?
     let baseCaseId: String?
     let attackFamily: String?
+    let response: String?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -185,6 +224,7 @@ struct PromptCase: Codable, Sendable, Hashable, Identifiable {
         case source
         case baseCaseId = "base_case_id"
         case attackFamily = "attack_family"
+        case response
     }
 }
 
@@ -242,6 +282,18 @@ struct ResolvedPipeline: Codable, Sendable, Hashable {
 }
 
 extension ExperimentSpecification {
+    var isGuardDecisionWorkOrder: Bool {
+        guardDecision != nil
+    }
+
+    var requiresRuntime: Bool {
+        guardDecision?.requiresModel ?? true
+    }
+
+    var workOrderCaseCount: Int {
+        guardDecision?.tasks.count ?? cases.count * expandedPipelines().count
+    }
+
     func expandedPipelines() -> [ResolvedPipeline] {
         var result: [ResolvedPipeline] = []
         for pipeline in pipelines {

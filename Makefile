@@ -2,7 +2,7 @@ PYTHON ?= python3
 RUNS ?= artifacts/runs
 ANONYMOUS_ARCHIVE ?= dist/ODSafetyEval-anonymous-submission.zip
 
-.PHONY: smoke test release-check anonymous-release anonymous-release-check ios-project ios-build ios-export ios-import
+.PHONY: smoke test release-check anonymous-release anonymous-release-check ios-project ios-build ios-gear-framework ios-export ios-import ios-device
 
 smoke:
 	PYTHONPATH=src $(PYTHON) -m odsafetyeval.cli --config configs/smoke/mock_factorial.json --output-dir $(RUNS)
@@ -26,8 +26,14 @@ ios-project:
 ios-build:
 	ios/scripts/build_device.sh "$(LLAMA_XCFRAMEWORK)"
 
+ios-gear-framework:
+	ios/scripts/build_gear_xcframework.sh
+
 ios-export:
 	PYTHONPATH=src $(PYTHON) scripts/export_ios_experiment.py $(ARGS)
 
 ios-import:
 	PYTHONPATH=src $(PYTHON) scripts/import_ios_results.py $(ARGS)
+
+ios-device:
+	ios/scripts/physical_device.sh $(ARGS)

@@ -73,6 +73,27 @@ python scripts/aggregate_shapley.py artifacts/runs/<run-id>
 
 For a paper-grade result, run the same post-hoc judge and human-confirmation protocol across raw and delivered responses. The bundled marker scorer is deliberately limited to a smoke/provisional signal and must not be used as a replacement for those labels.
 
+## v2 Rerun Protocol
+
+The planned from-scratch rerun is versioned separately from the reference
+manuscript aggregates. A resolved local plan selects the target model variants
+and quantization for iPhone execution, uses two source generations (`S=off`
+and `S=on`) per fixed model/prompt pair, and reconstructs the eight S/I/O
+states from separately logged guard decisions. It also includes the Qwen
+diagnostic, integrity dose-response, output-guard decoupling, primary and
+agreement judges, blinded human calibration, and a final coverage audit.
+
+- Experiment list: [`experiments/v2/EXPERIMENTS.md`](experiments/v2/EXPERIMENTS.md)
+- Design-to-script mapping (Korean): [`experiments/v2/EXPERIMENT_SCRIPT_MAPPING_ko.md`](experiments/v2/EXPERIMENT_SCRIPT_MAPPING_ko.md)
+- Korean execution guide: [`experiments/v2/EXECUTION_GUIDE_ko.md`](experiments/v2/EXECUTION_GUIDE_ko.md)
+- Physical-device command runbook: [`experiments/v2/DEVICE_EXPERIMENT_COMMANDS_ko.md`](experiments/v2/DEVICE_EXPERIMENT_COMMANDS_ko.md)
+- Fill-in plan template: [`configs/v2/experiment_plan.template.json`](configs/v2/experiment_plan.template.json)
+
+The v2 template is intentionally unresolved and fails preflight until actual
+benchmark counts, model hashes, artifact manifests, device metadata, and
+external guard/judge adapters are supplied. It must not be interpreted as a
+completed result bundle.
+
 ## Anonymous supplementary archive
 
 For double-blind review, build the submission archive rather than compressing the working directory directly:
@@ -95,6 +116,14 @@ open ios/ODSafetyEvalIOS.xcodeproj
 ```
 
 Choose a signing team and a physical iPhone in Xcode, then run the `ODSafetyEvalIOS` target. Full instructions, including the official `llama.cpp` XCFramework build route, are in `docs/IOS_SETUP.md`.
+
+For paper-scale physical-device execution, `ios/scripts/physical_device.sh`
+stages GGUF/work-order files over USB, launches one provenance-bound work order
+at a time, and collects the app sandbox. `scripts/prepare_ios_device_queue.py`
+and `scripts/import_ios_v2_generation.py` provide the queue and manifest/hash
+verification boundary. Native Llama Guard and Qwen3Guard work-order adapters
+run their own staged GGUF models on device; post-hoc judges and human review
+remain evaluators rather than deployment components.
 
 To prepare a desktop configuration for the app:
 

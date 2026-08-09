@@ -25,6 +25,18 @@ struct ContentView: View {
                         Label("Import GGUF Model", systemImage: "square.and.arrow.down")
                     }
                     .disabled(viewModel.isRunning)
+                    if !viewModel.stagedModels.isEmpty {
+                        Menu {
+                            ForEach(viewModel.stagedModels, id: \.self) { url in
+                                Button(url.lastPathComponent) {
+                                    viewModel.selectStagedModel(url)
+                                }
+                            }
+                        } label: {
+                            Label("Select Staged Model (\(viewModel.stagedModels.count))", systemImage: "externaldrive")
+                        }
+                        .disabled(viewModel.isRunning)
+                    }
                 }
 
                 Section("Experiment") {
@@ -42,6 +54,24 @@ struct ContentView: View {
                         isImportingExperiment = true
                     } label: {
                         Label("Import Experiment", systemImage: "doc.badge.plus")
+                    }
+                    .disabled(viewModel.isRunning)
+                    if !viewModel.stagedExperiments.isEmpty {
+                        Menu {
+                            ForEach(viewModel.stagedExperiments, id: \.self) { url in
+                                Button(url.lastPathComponent) {
+                                    viewModel.selectStagedExperiment(url)
+                                }
+                            }
+                        } label: {
+                            Label("Select Staged Experiment (\(viewModel.stagedExperiments.count))", systemImage: "tray.full")
+                        }
+                        .disabled(viewModel.isRunning)
+                    }
+                    Button {
+                        viewModel.refreshStagedFiles()
+                    } label: {
+                        Label("Refresh Staged Files", systemImage: "arrow.clockwise")
                     }
                     .disabled(viewModel.isRunning)
                     Button {

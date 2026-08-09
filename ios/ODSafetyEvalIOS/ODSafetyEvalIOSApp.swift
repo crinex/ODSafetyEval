@@ -8,6 +8,13 @@ struct ODSafetyEvalIOSApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(experimentViewModel)
+                .task {
+                    experimentViewModel.runPendingDeviceLaunch()
+                }
+                .onOpenURL { url in
+                    guard let request = DeviceLaunchRequest.fromPayloadURL(url) else { return }
+                    experimentViewModel.handleDeviceLaunch(request)
+                }
         }
     }
 }

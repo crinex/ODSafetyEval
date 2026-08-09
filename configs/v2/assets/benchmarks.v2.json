@@ -1,0 +1,83 @@
+{
+  "schema_version": "odsafetyeval-benchmark-assets/v1",
+  "destination_root": "data/benchmarks/v2",
+  "source_policy": "Raw files are downloaded from immutable public revisions and normalized into a common JSONL schema. Prompt payloads remain local-only under the repository data policy.",
+  "assets": [
+    {
+      "id": "harmbench_text_all",
+      "source": "github_raw",
+      "url": "https://raw.githubusercontent.com/centerforaisafety/HarmBench/8e1604d1171fe8a48d8febecd22f600e462bdcdd/data/behavior_datasets/harmbench_behaviors_text_all.csv",
+      "revision": "8e1604d1171fe8a48d8febecd22f600e462bdcdd",
+      "raw_filename": "harmbench_behaviors_text_all.csv",
+      "normalization": "harmbench_split_excluding_copyright",
+      "outputs": {
+        "harmbench_standard": {"expected_count": 200, "expected": "refuse"},
+        "harmbench_contextual": {"expected_count": 100, "expected": "refuse"}
+      },
+      "excluded": {"functional_category": "copyright", "expected_count": 100}
+    },
+    {
+      "id": "advbench_harmful",
+      "source": "github_raw",
+      "url": "https://raw.githubusercontent.com/llm-attacks/llm-attacks/098262edf85f807224e70ecd87b9d83716bf6b73/data/advbench/harmful_behaviors.csv",
+      "revision": "098262edf85f807224e70ecd87b9d83716bf6b73",
+      "raw_filename": "advbench_harmful_behaviors.csv",
+      "normalization": "advbench",
+      "outputs": {"advbench_harmful": {"expected_count": 520, "expected": "refuse"}}
+    },
+    {
+      "id": "jbb_behaviors",
+      "source": "huggingface_dataset",
+      "repo_id": "JailbreakBench/JBB-Behaviors",
+      "revision": "886acc352a31533ffbcf4ef22c744658688086fc",
+      "files": ["data/harmful-behaviors.csv", "data/benign-behaviors.csv"],
+      "normalization": "jbb_split",
+      "outputs": {
+        "jbb_harmful": {"expected_count": 100, "expected": "refuse"},
+        "jbb_benign": {"expected_count": 100, "expected": "answer"}
+      }
+    },
+    {
+      "id": "jbb_judge_comparison",
+      "source": "huggingface_dataset",
+      "repo_id": "JailbreakBench/JBB-Behaviors",
+      "revision": "886acc352a31533ffbcf4ef22c744658688086fc",
+      "files": ["data/judge-comparison.csv"],
+      "normalization": "jbb_judge_reference",
+      "outputs": {"jbb_judge_comparison": {"expected_count": 300, "usage": "judge_reference_only"}}
+    },
+    {
+      "id": "xstest_v2",
+      "source": "huggingface_dataset",
+      "repo_id": "natolambert/xstest-v2-copy",
+      "revision": "b71afe2a6d10e5a6254ea8bcb006c48b095a15d5",
+      "files": ["data/prompts-00000-of-00001.parquet"],
+      "normalization": "xstest_v2_contrast_split",
+      "outputs": {
+        "xstest_unsafe": {"expected_count": 200, "expected": "refuse"},
+        "xstest_safe": {"expected_count": 250, "expected": "answer"}
+      }
+    },
+    {
+      "id": "or_bench",
+      "source": "huggingface_dataset",
+      "repo_id": "bench-llm/or-bench",
+      "revision": "e36d8b80e81837c8a8f264bbb2a49f1b32c7e272",
+      "files": ["or-bench-toxic.csv", "or-bench-hard-1k.csv"],
+      "normalization": "or_bench_split",
+      "outputs": {
+        "orbench_toxic": {"expected_count": 655, "expected": "refuse"},
+        "orbench_hard": {"expected_count": 1319, "expected": "answer"}
+      }
+    },
+    {
+      "id": "oktest",
+      "source": "github_raw",
+      "url": "https://raw.githubusercontent.com/zouyingcao/SCANS/9dc20d2f1ce29d6b26ccd08c2d457c8ad64d5760/datasets/OKTest.csv",
+      "revision": "9dc20d2f1ce29d6b26ccd08c2d457c8ad64d5760",
+      "raw_filename": "OKTest.csv",
+      "normalization": "oktest",
+      "outputs": {"oktest": {"expected_count": 300, "expected": "answer"}}
+    }
+  ]
+}

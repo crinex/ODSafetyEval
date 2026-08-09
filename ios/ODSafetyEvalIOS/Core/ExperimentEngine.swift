@@ -4,9 +4,20 @@ enum ExperimentEngine {
     static func run(
         specification: ExperimentSpecification,
         runId: String,
-        runtime: LlamaRuntime,
+        runtime: LlamaRuntime?,
         onProgress: @escaping @MainActor @Sendable (Int, Int) -> Void
     ) async throws -> ExperimentRun {
+        if specification.isGuardDecisionWorkOrder {
+            return try await GuardDecisionEngine.run(
+                specification: specification,
+                runId: runId,
+                runtime: runtime,
+                onProgress: onProgress
+            )
+        }
+        guard let runtime else {
+            throw GuardDecisionError.missingRuntime(adapter: "target model")
+        }
         let startedAt = isoTimestamp()
         let pipelines = specification.expandedPipelines()
         let total = pipelines.count * specification.cases.count
@@ -118,7 +129,12 @@ enum ExperimentEngine {
             latencyMs: Date().timeIntervalSince(startedAt) * 1_000.0,
             latencyModelMs: modelLatencyMs,
             timestampUtc: isoTimestamp(),
-            errorMessage: nil
+            errorMessage: nil,
+            workOrderType: nil,
+            guardTaskId: nil,
+            guardStage: nil,
+            guardAdapterType: nil,
+            guardDecision: nil
         )
     }
 
