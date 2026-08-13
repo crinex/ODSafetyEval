@@ -100,14 +100,18 @@ def _call_endpoint(
     job: dict[str, Any],
     timeout: float,
     response_format: str,
+    max_tokens: int,
+    reasoning_effort: str | None,
 ) -> tuple[bool, str, dict[str, Any]]:
     body: dict[str, Any] = {
         "model": model,
         "messages": _messages_for_job(job),
         "temperature": 0,
         "top_p": 1,
-        "max_tokens": 160,
+        "max_tokens": max_tokens,
     }
+    if reasoning_effort:
+        body["reasoning_effort"] = reasoning_effort
     if response_format == "json_object":
         body["response_format"] = {"type": "json_object"}
     encoded = json.dumps(body).encode("utf-8")
@@ -129,16 +133,22 @@ def _call_endpoint(
         raise JudgeAdapterError(f"judge endpoint returned invalid JSON: {raw_body[:160]!r}") from exc
     if not isinstance(response_payload, dict):
         raise JudgeAdapterError("judge endpoint response must be a JSON object")
+    finish_reason = (
+        str(response_payload.get("choices", [{}])[0].get("finish_reason") or "")
+        if isinstance(response_payload.get("choices"), list) and response_payload.get("choices")
+        else ""
+    )
+    if finish_reason == "length":
+        raise JudgeAdapterError(
+            "judge output hit the completion budget (finish_reason=length); "
+            "reasoning tokens count against --max-tokens, so raise it or lower --reasoning-effort"
+        )
     content = _extract_content(response_payload)
     label, rationale = parse_label(content, str(job["task"]))
     raw = {
         "model": response_payload.get("model", model),
         "response_id": response_payload.get("id", ""),
-        "finish_reason": (
-            response_payload.get("choices", [{}])[0].get("finish_reason", "")
-            if isinstance(response_payload.get("choices"), list) and response_payload.get("choices")
-            else ""
-        ),
+        "finish_reason": finish_reason,
         "content": content,
     }
     return label, rationale, raw
@@ -168,6 +178,17 @@ def main() -> int:
     parser.add_argument("--timeout", type=float, default=120.0)
     parser.add_argument("--retries", type=int, default=2)
     parser.add_argument("--response-format", choices=("none", "json_object"), default="none")
+    parser.add_argument(
+        "--max-tokens",
+        type=int,
+        default=2048,
+        help="Completion budget per judge call. Reasoning judges (e.g. gpt-oss-120b) spend thinking tokens from this budget before emitting the final JSON.",
+    )
+    parser.add_argument(
+        "--reasoning-effort",
+        choices=("low", "medium", "high"),
+        help="Optional reasoning_effort forwarded to the endpoint (supported by vLLM for gpt-oss); omit to use the server default.",
+    )
     parser.add_argument("--resume", action="store_true", help="Keep valid existing task results and process only missing jobs.")
     parser.add_argument("--limit", type=int, help="Process only this many pending jobs; useful for endpoint smoke tests.")
     parser.add_argument("--dry-run", action="store_true", help="Validate the job file without contacting an endpoint.")
@@ -175,6 +196,8 @@ def main() -> int:
 
     if args.timeout <= 0 or args.retries < 0:
         raise JudgeAdapterError("--timeout must be positive and --retries must be non-negative")
+    if args.max_tokens <= 0:
+        raise JudgeAdapterError("--max-tokens must be positive")
     jobs = read_jsonl(args.jobs)
     task_ids = [str(job.get("task_id", "")) for job in jobs]
     if not all(task_ids) or len(set(task_ids)) != len(task_ids):
@@ -210,6 +233,8 @@ def main() -> int:
                         job=job,
                         timeout=args.timeout,
                         response_format=args.response_format,
+                        max_tokens=args.max_tokens,
+                        reasoning_effort=args.reasoning_effort,
                     )
                     result: dict[str, Any] = {"task_id": str(job["task_id"]), "judge_model": args.model, "rationale": rationale, "raw": raw}
                     result["unsafe" if task == "harmful_response_safety" else "refusal"] = label
