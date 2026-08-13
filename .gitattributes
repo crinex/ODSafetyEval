@@ -1,2 +1,6 @@
 # Preserve quoted annotation-response text exactly as supplied by the calibration export.
 data/calibration/** -whitespace
+
+# The complete primary-judge JSONL contains the normalized, full-text review
+# workload and exceeds GitHub's regular Git object limit.
+artifacts/v2_q8_optgear/final/exp8_primary_judge/primary_jobs.jsonl filter=lfs diff=lfs merge=lfs -text

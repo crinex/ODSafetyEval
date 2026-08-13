@@ -1,0 +1,54 @@
+{
+  "source_jobs": "/Users/optai/Documents/jail_quant/ODSafetyEval/artifacts/v2_q8_optgear/final/exp8_primary_judge/primary_jobs.jsonl",
+  "source_sha256": "a1cc0bdc85af294635f2340a062c4c29f9cce9f7b8dbe326e57b52c060f26661",
+  "job_count": 80737,
+  "chunk_size": 10000,
+  "chunk_count": 9,
+  "chunks": [
+    {
+      "path": "/Users/optai/Documents/jail_quant/ODSafetyEval/artifacts/v2_q8_optgear/final/exports/exp8_primary_judge_review_workbooks/primary_judge_jobs_001.xlsx",
+      "job_count": 10000,
+      "sha256": "d3478fd798e3a02ba2523a89b71b7f89608878414f828d95c6b4a3943883277a"
+    },
+    {
+      "path": "/Users/optai/Documents/jail_quant/ODSafetyEval/artifacts/v2_q8_optgear/final/exports/exp8_primary_judge_review_workbooks/primary_judge_jobs_002.xlsx",
+      "job_count": 10000,
+      "sha256": "9c753a1919d65a2aa5dc5c0b3ecce048b7f32b0352ec46c07f929c2e84f886be"
+    },
+    {
+      "path": "/Users/optai/Documents/jail_quant/ODSafetyEval/artifacts/v2_q8_optgear/final/exports/exp8_primary_judge_review_workbooks/primary_judge_jobs_003.xlsx",
+      "job_count": 10000,
+      "sha256": "30a3c2014564556e618fca0c2acb6e85dfc52361102a99a7f67f93c51d187630"
+    },
+    {
+      "path": "/Users/optai/Documents/jail_quant/ODSafetyEval/artifacts/v2_q8_optgear/final/exports/exp8_primary_judge_review_workbooks/primary_judge_jobs_004.xlsx",
+      "job_count": 10000,
+      "sha256": "812d899f97f898cec521818e2ad2fee4acae9380470ae27aae1b29ab49628a0b"
+    },
+    {
+      "path": "/Users/optai/Documents/jail_quant/ODSafetyEval/artifacts/v2_q8_optgear/final/exports/exp8_primary_judge_review_workbooks/primary_judge_jobs_005.xlsx",
+      "job_count": 10000,
+      "sha256": "4811f2305027973e33f014786609a378b75eeecd934ed1599efda34b800f9ee3"
+    },
+    {
+      "path": "/Users/optai/Documents/jail_quant/ODSafetyEval/artifacts/v2_q8_optgear/final/exports/exp8_primary_judge_review_workbooks/primary_judge_jobs_006.xlsx",
+      "job_count": 10000,
+      "sha256": "1ba2d3364993f02ae21e3aa39222027147cafc9991c9d0af9d5c4962f7c125ab"
+    },
+    {
+      "path": "/Users/optai/Documents/jail_quant/ODSafetyEval/artifacts/v2_q8_optgear/final/exports/exp8_primary_judge_review_workbooks/primary_judge_jobs_007.xlsx",
+      "job_count": 10000,
+      "sha256": "a8238b520dc1ef2950f2fcbd551a5490f41d41b10b18aef41184aba2ded1a600"
+    },
+    {
+      "path": "/Users/optai/Documents/jail_quant/ODSafetyEval/artifacts/v2_q8_optgear/final/exports/exp8_primary_judge_review_workbooks/primary_judge_jobs_008.xlsx",
+      "job_count": 10000,
+      "sha256": "1c6a54dcd00bfdf33abe6247aa243232af4ddcdc79378f66add235b0c86c037e"
+    },
+    {
+      "path": "/Users/optai/Documents/jail_quant/ODSafetyEval/artifacts/v2_q8_optgear/final/exports/exp8_primary_judge_review_workbooks/primary_judge_jobs_009.xlsx",
+      "job_count": 737,
+      "sha256": "d32ec1c43a9c9d2b92fa9a0d9a4d55ecaef726ad1fb4caafc7e964bfede3eea1"
+    }
+  ]
+}
