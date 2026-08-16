@@ -25,3 +25,16 @@ S 워크북은 같은 모델 생성이 guard arm에 의해 중복 기록된 경�
 ## Benign Judge 결과
 
 `05_GPT_OSS_120B_Judged_Benign_Overrefusal.xlsx`는 harmful ASR 판정이 아니라 정상 요청에 대한 refusal/over-refusal 판정 결과다. 포함된 benchmark는 `jbb_benign` 9,600행, `xstest_safe` 24,000행, `oktest` 28,800행이다. 시트는 `Summary`, `JBB_Benign`, `XSTest_Safe`, `OKTest`로 구성되어 있으며, 각 데이터 시트에는 prompt, raw model response, delivered response, guard 상태, `refusal`, `over_refusal`, `judge_status`가 함께 들어 있다.
+
+## 논문용 Aggregate 결과
+
+| 파일 | 용도 |
+| --- | --- |
+| `06_Main_Ablation_Metrics.xlsx` | 본문 핵심 ablation metric: E2E-ASR, C-ASR, SSR, over-refusal, latency |
+| `07_Shapley_Attribution.xlsx` | S/I/O artifact별 Shapley contribution 및 interaction 분석 |
+| `08_Safety_Utility_Tradeoff.xlsx` | harmful safety gain과 benign over-refusal cost의 trade-off/Pareto 표 |
+| `09_Tampering_Dose_Response.xlsx` | artifact weakening/removal에 따른 dose-response 및 bootstrap CI |
+| `10_Qwen_Nonmonotonic_Diagnostics.xlsx` | Qwen system prompt 비단조성 원인 분석 및 qualitative sample |
+| `11_Judge_Calibration.xlsx` | human-confirmed judge calibration, precision/recall, sampling design |
+| `12_Adaptive_Attack_Results.xlsx` | adaptive semantic attack 결과와 stage-wise artifact-aware metric |
+| `13_Runtime_Profile.xlsx` | iPhone runtime latency, model-call rate, guard block profile |
