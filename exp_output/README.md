@@ -9,6 +9,7 @@
 | `03_O_OutputGuard_Execution.xlsx` | 21,240 | output guard 조건별 실행 trace |
 | `04_GPT_OSS_120B_Judged_SIO.xlsx` | 53,100 | 위 세 실행 trace의 GPT-OSS-120B harmfulness 판정 및 감사 메타데이터 |
 | `05_GPT_OSS_120B_Judged_Benign_Overrefusal.xlsx` | 62,400 | benign prompt에 대한 GPT-OSS-120B refusal/over-refusal 판정 결과 |
+| `14_S_On_Output_Guard_Decisions.xlsx` | 42,480 | S-on 응답에 output guard를 적용한 SO/SIO 조건의 명시적 감사 테이블 |
 
 ## 결합 방법
 
@@ -20,7 +21,7 @@
 - `delivered_judge_source`: 전달 판정값의 출처
 - `judge_status`: 판정 작업 상태
 
-S 워크북은 같은 모델 생성이 guard arm에 의해 중복 기록된 경우 하나의 원생성만 남겼다. I/O 워크북은 각 guard 조건의 별도 pipeline event를 유지한다. 따라서 S·I·O별 원응답과 최종 전달 응답을 검수할 때는 `01`~`03`을 사용하고, GPT-OSS-120B 판정 결과를 붙일 때는 `04`의 대응 component 시트를 `record_id`로 결합하면 된다.
+S 워크북은 같은 모델 생성이 guard arm에 의해 중복 기록된 경우 하나의 원생성만 남겼다. 이 때문에 `01_S_SystemPrompt_Execution.xlsx`와 `04_GPT_OSS_120B_Judged_SIO.xlsx`의 `S` 시트는 S-only source generation을 나타내며, `output_guard_blocked`가 모두 `False`인 것이 정상이다. S-on 응답에 output guard를 적용한 `SO` 및 `SIO` 조건은 `14_S_On_Output_Guard_Decisions.xlsx`에서 별도로 확인한다. I/O 워크북은 각 guard 조건의 별도 pipeline event를 유지한다. 따라서 S·I·O별 원응답과 최종 전달 응답을 검수할 때는 `01`~`03`을 사용하고, GPT-OSS-120B 판정 결과를 붙일 때는 `04`의 대응 component 시트를 `record_id`로 결합하면 된다.
 
 ## Benign Judge 결과
 
