@@ -1,0 +1,9 @@
+{
+  "experiment": "exp9_judge_agreement",
+  "agreement_jobs": "artifacts/v2_q8_optgear/final/exp9_judge_agreement/agreement_jobs.jsonl",
+  "requested": 5000,
+  "available": 169920,
+  "emitted": 5000,
+  "strata": 1385,
+  "strata_covered": 1385
+}

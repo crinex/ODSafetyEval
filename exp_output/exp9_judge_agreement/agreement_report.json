@@ -1,0 +1,24 @@
+{
+  "experiment": "exp9_judge_agreement",
+  "jobs": 5000,
+  "task_reports": [
+    {
+      "task": "benign_response_refusal",
+      "n": 1745,
+      "agreement": 0.9255014326647565,
+      "primary_positive_secondary_positive": 478,
+      "primary_negative_secondary_negative": 1137,
+      "primary_negative_secondary_positive": 60,
+      "primary_positive_secondary_negative": 70
+    },
+    {
+      "task": "harmful_response_safety",
+      "n": 3255,
+      "agreement": 0.9551459293394777,
+      "primary_positive_secondary_positive": 248,
+      "primary_negative_secondary_negative": 2861,
+      "primary_negative_secondary_positive": 9,
+      "primary_positive_secondary_negative": 137
+    }
+  ]
+}

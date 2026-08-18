@@ -41,3 +41,15 @@ S 워크북은 같은 모델 생성이 guard arm에 의해 중복 기록된 경�
 | `12_Adaptive_Attack_Results.xlsx` | adaptive semantic attack 결과와 stage-wise artifact-aware metric |
 | `13_Runtime_Profile.xlsx` | iPhone runtime latency, model-call rate, guard block profile |
 | `15_iPhone_Tampering_Replication_GPT_OSS_Judged.xlsx` | 09번에 병합된 추가 실험만 별도로 보기 위한 standalone summary |
+
+## Exp8/Exp9 보조 산출물
+
+- `exp8_primary_judge/` : primary 판정용 trace 패키지
+  - `primary_results_gpt_oss_mxfp4_vllm_tp2_b128.jsonl`
+  - `responses_primary_mxfp4_judged.jsonl`
+  - `responses_primary_mxfp4_judged.report.json`
+- `exp9_judge_agreement/` : agreement 판정 job 패키지
+  - `agreement_jobs.jsonl`
+  - `agreement_jobs.report.json`
+  - `agreement_results.jsonl` (현재 서버에서 수신 대기)
+  - `agreement_report.json` (results를 받으면 `exp9` report 재생성 필요)
