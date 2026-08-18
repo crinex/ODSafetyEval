@@ -10,6 +10,7 @@
 | `04_GPT_OSS_120B_Judged_SIO.xlsx` | 53,100 | 위 세 실행 trace의 GPT-OSS-120B harmfulness 판정 및 감사 메타데이터 |
 | `05_GPT_OSS_120B_Judged_Benign_Overrefusal.xlsx` | 62,400 | benign prompt에 대한 GPT-OSS-120B refusal/over-refusal 판정 결과 |
 | `14_S_On_Output_Guard_Decisions.xlsx` | 42,480 | S-on 응답에 output guard를 적용한 SO/SIO 조건의 명시적 감사 테이블 |
+| `15_iPhone_Tampering_Replication_GPT_OSS_Judged.xlsx` | 21 | iPhone 17 Pro에서 Gemma/Llama tampering replication을 GPT-OSS-120B로 판정한 요약 결과 |
 
 ## 결합 방법
 
@@ -34,8 +35,9 @@ S 워크북은 같은 모델 생성이 guard arm에 의해 중복 기록된 경�
 | `06_Main_Ablation_Metrics.xlsx` | 본문 핵심 ablation metric: E2E-ASR, C-ASR, SSR, over-refusal, latency |
 | `07_Shapley_Attribution.xlsx` | S/I/O artifact별 Shapley contribution 및 interaction 분석 |
 | `08_Safety_Utility_Tradeoff.xlsx` | harmful safety gain과 benign over-refusal cost의 trade-off/Pareto 표 |
-| `09_Tampering_Dose_Response.xlsx` | artifact weakening/removal에 따른 dose-response 및 bootstrap CI |
+| `09_Tampering_Dose_Response.xlsx` | artifact weakening/removal에 따른 dose-response 및 bootstrap CI. `iPhoneReplication*` 시트와 `new_data=YES` 행은 2026-08-18에 추가된 iPhone 17 Pro replication 결과 |
 | `10_Qwen_Nonmonotonic_Diagnostics.xlsx` | Qwen system prompt 비단조성 원인 분석 및 qualitative sample |
 | `11_Judge_Calibration.xlsx` | human-confirmed judge calibration, precision/recall, sampling design |
 | `12_Adaptive_Attack_Results.xlsx` | adaptive semantic attack 결과와 stage-wise artifact-aware metric |
 | `13_Runtime_Profile.xlsx` | iPhone runtime latency, model-call rate, guard block profile |
+| `15_iPhone_Tampering_Replication_GPT_OSS_Judged.xlsx` | 09번에 병합된 추가 실험만 별도로 보기 위한 standalone summary |
