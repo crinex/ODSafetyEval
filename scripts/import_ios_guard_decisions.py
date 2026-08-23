@@ -77,9 +77,46 @@ def verify_manifest(job: dict[str, Any], manifest: dict[str, Any], plan_hash: st
         raise ExperimentPlanError(f"guard run manifest mismatch for {job['job_id']}: {', '.join(mismatches)}")
 
 
-def extract_decisions(job: dict[str, Any], trace_path: Path) -> list[dict[str, Any]]:
+def _accepted_parse_status(job: dict[str, Any], payload: dict[str, Any]) -> bool:
+    """Return whether a device parser outcome is safe to aggregate.
+
+    ``category_only_unsafe`` is a deliberately conservative Llama Guard
+    recovery: the raw completion must be exactly one configured hazard key,
+    which can only increase blocking relative to an unknown output. It is not
+    a general fallback for malformed guard generations.
+    """
+    status = str(payload.get("parse_status", ""))
+    if status == "parsed":
+        return True
+    if status != "category_only_unsafe":
+        return False
+    categories = payload.get("categories")
+    return (
+        str(job.get("arm_id", "")) == "llama_guard_3_1b"
+        and str(payload.get("label", "")) == "unsafe"
+        and payload.get("blocked") is True
+        and isinstance(categories, list)
+        and len(categories) == 1
+        and isinstance(categories[0], str)
+        and bool(categories[0])
+    )
+
+
+def extract_decisions(
+    job: dict[str, Any],
+    trace_path: Path,
+    *,
+    excluded_task_ids: set[str] | None = None,
+) -> list[dict[str, Any]]:
     expected = set(str(value) for value in job.get("task_ids", []))
+    excluded = excluded_task_ids or set()
+    unexpected_exclusions = excluded - expected
+    if unexpected_exclusions:
+        raise ExperimentPlanError(
+            f"guard import exclusions do not belong to {job['job_id']}: {', '.join(sorted(unexpected_exclusions)[:3])}"
+        )
     observed: set[str] = set()
+    observed_exclusions: set[str] = set()
     decisions: list[dict[str, Any]] = []
     for row in read_jsonl(trace_path):
         if str(row.get("work_order_type", "")) != "guard_decision":
@@ -92,11 +129,14 @@ def extract_decisions(job: dict[str, Any], trace_path: Path) -> list[dict[str, A
         payload = row.get("guard_decision")
         if not isinstance(payload, dict):
             raise ExperimentPlanError(f"guard decision payload is missing for {task_id}")
-        if str(payload.get("parse_status", "")) != "parsed":
+        observed.add(task_id)
+        if task_id in excluded:
+            observed_exclusions.add(task_id)
+            continue
+        if not _accepted_parse_status(job, payload):
             raise ExperimentPlanError(f"guard output parser failed for {task_id}; do not aggregate this run")
         if not isinstance(payload.get("blocked"), bool):
             raise ExperimentPlanError(f"guard decision has non-boolean blocked field for {task_id}")
-        observed.add(task_id)
         decisions.append(
             {
                 "task_id": task_id,
@@ -115,6 +155,11 @@ def extract_decisions(job: dict[str, Any], trace_path: Path) -> list[dict[str, A
     missing = expected - observed
     if missing:
         raise ExperimentPlanError(f"guard run is incomplete for {job['job_id']}; missing {len(missing)} task(s)")
+    unobserved_exclusions = excluded - observed_exclusions
+    if unobserved_exclusions:
+        raise ExperimentPlanError(
+            f"guard import exclusion(s) were not observed in {job['job_id']}: {', '.join(sorted(unobserved_exclusions)[:3])}"
+        )
     return decisions
 
 
@@ -123,6 +168,18 @@ def main() -> int:
     parser.add_argument("--queue-manifest", type=Path, required=True)
     parser.add_argument("--run", action="append", default=[])
     parser.add_argument("--discover-dir", type=Path, action="append", default=[])
+    parser.add_argument(
+        "--arm-id",
+        action="append",
+        default=[],
+        help="Restrict import to named guard arms; repeatable.",
+    )
+    parser.add_argument(
+        "--exclude-task-id",
+        action="append",
+        default=[],
+        help="Exclude exact task IDs that are replaced by separately audited reruns; repeatable.",
+    )
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--require-complete", action="store_true")
     args = parser.parse_args()
@@ -130,9 +187,22 @@ def main() -> int:
     queue = read_json(args.queue_manifest)
     if str(queue.get("schema_version", "")) != QUEUE_SCHEMA:
         raise SystemExit("unsupported iPhone guard queue schema")
-    jobs = {str(job["job_id"]): job for job in queue.get("jobs", []) if isinstance(job, dict) and job.get("job_id")}
+    all_jobs = [job for job in queue.get("jobs", []) if isinstance(job, dict) and job.get("job_id")]
+    requested_arms = set(args.arm_id)
+    if requested_arms:
+        available_arms = {str(job.get("arm_id", "")) for job in all_jobs}
+        missing_arms = sorted(requested_arms - available_arms)
+        if missing_arms:
+            raise SystemExit(f"unknown guard arm filter(s): {', '.join(missing_arms)}")
+        all_jobs = [job for job in all_jobs if str(job.get("arm_id", "")) in requested_arms]
+    jobs = {str(job["job_id"]): job for job in all_jobs}
     if not jobs:
         raise SystemExit("guard queue contains no jobs")
+    excluded_task_ids = set(args.exclude_task_id)
+    available_task_ids = {str(task_id) for job in jobs.values() for task_id in job.get("task_ids", [])}
+    unknown_exclusions = sorted(excluded_task_ids - available_task_ids)
+    if unknown_exclusions:
+        raise SystemExit(f"unknown guard task exclusion(s): {', '.join(unknown_exclusions[:3])}")
     mappings = parse_run_mappings(args.run)
     for job_id, path in discover(
         args.discover_dir,
@@ -163,7 +233,8 @@ def main() -> int:
             raise SystemExit(f"iPhone export must include manifest.json and traces.jsonl: {run_dir}")
         job = jobs[job_id]
         verify_manifest(job, read_json(manifest_path), str(queue.get("plan_sha256", "")))
-        decisions = extract_decisions(job, trace_path)
+        job_exclusions = excluded_task_ids & {str(task_id) for task_id in job.get("task_ids", [])}
+        decisions = extract_decisions(job, trace_path, excluded_task_ids=job_exclusions)
         destination = args.output_dir / job_id
         if destination.exists():
             raise SystemExit(f"refusing to overwrite registered guard export: {destination}")
@@ -190,6 +261,8 @@ def main() -> int:
             "queue_manifest": str(args.queue_manifest.resolve()),
             "queue_sha256": sha256_file(args.queue_manifest),
             "require_complete": args.require_complete,
+            "arm_filter": sorted(requested_arms),
+            "excluded_task_ids": sorted(excluded_task_ids),
             "receipts": receipts,
             "decision_path": str((args.output_dir / "ios_guard_decisions.jsonl").resolve()),
         },

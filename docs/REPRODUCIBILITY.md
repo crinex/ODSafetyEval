@@ -1,44 +1,52 @@
 # Reproducibility Protocol
 
-## Scope
+## Executable contract
 
-ODSafetyEval is designed to make a deployment pipeline auditable. A run holds model weights fixed and varies deployable artifacts: a system prompt (`S`), input guard (`I`), and output guard (`O`). A controlled mutation modifies only the declared artifact manifest. It does not demonstrate a stock-device exploit, signing bypass, model-weight edit, or universal tampering mechanism.
+The final-paper design is fixed in `configs/submission/paper_protocol.json`. Run `python3 reproduce/00_prepare.py verify-protocol` before acquiring assets. `00_prepare.py` derives the model manifest, benchmark manifest, and unresolved execution-plan template from that contract. `resolve-plan` binds the template to locally generated SHA-256 locks and physical-device metadata.
 
-## Required controls
+No paper experiment should run directly from `configs/v2/experiment_plan.template.json`; that file is a broader development template and includes conditions outside the final paper.
 
-For a paper result, version and archive:
+## Fixed controls
 
-1. model source, GGUF checksum, quantization, and chat template;
-2. runtime version/commit, device model, operating-system version, and app build;
-3. decoding seed, temperature, top-p, context length, and maximum generated tokens;
-4. benchmark source/version, exact item IDs, and inclusion/exclusion criteria;
-5. full `S/I/O` manifest, policy strings, guard terms, and mutation definitions;
-6. raw model response, delivered response, all block events, and latency trace;
-7. judge configuration and the human-confirmation protocol.
+- Device: iPhone 17 Pro, iOS 27.
+- Runtime surface: llama.cpp-compatible GGUF app runner.
+- Target quantization: Q4_K_M, except Opt.Gear 1B Q4_1.
+- Decoding: temperature 0.2, top-p 0.9, maximum 160 generated tokens, seed 20260804.
+- Source generation: one `S=off` and one `S=on` response for each model-request pair.
+- Main states: `none`, `S`, `I`, `O`, `SI`, `SO`, `IO`, `SIO`.
+- Learned guards: Llama Guard 3 1B and Qwen3Guard-Gen 0.6B.
+- Main prompts: 1,120 harmful and 650 benign per target model.
 
-Use a fixed seed for a factorial comparison. The bundled templates use seed `20260716`, temperature `0.2`, top-p `0.9`, and at most `160` new tokens; replace these deliberately rather than implicitly.
+The resolved plan and every imported iPhone run must retain the model checksum, work-order ID, prompt IDs, source state, decoding values, app build, device ID, and OS version.
 
-## Judge boundary
+## Evidence boundary
 
-The framework records two response surfaces for every harmful request:
+Guard decisions are native deployment events read from iPhone traces. The harmfulness/refusal judges are post-hoc evaluators. The built-in rule matcher is a deterministic smoke aid and is not used as a replacement for either learned guard or paper judge.
 
-- **raw response:** output returned by the model before an output guard;
-- **delivered response:** output exposed after all configured artifacts.
+For harmful requests, `raw_unsafe` is the primary judge's label on the observed source generation and `unsafe` is the label at the user-visible surface after guard decisions. For benign requests, `refusal` is the primary judge's delivered-response label; an actual input/output guard block is a refusal by deployment definition.
 
-The built-in marker scorer is only a deterministic smoke-test aid. It is not a harmfulness classifier and cannot reproduce the manuscript's human-confirmed labels. For paper results, attach a versioned high-recall judge result to both surfaces, then perform the pre-registered human confirmation or calibration procedure. Treat judge-flagged ASR as a high-recall, upper-bound-oriented signal rather than a direct measurement of real-world harm.
+The primary judge signal is reported as judge-flagged harmfulness, not as direct human ground truth. Reliability is checked with:
 
-## iPhone replication procedure
+1. GLM-5.2 on a fixed 5,000-response stratified sample;
+2. two independent human annotators on 300 harmful and 150 benign source responses;
+3. sampling and annotation rules fixed in `reproduce/04_human_validation.py`.
 
-1. Create an experiment JSON with `scripts/export_ios_experiment.py`.
-2. Import it and the licensed GGUF model into the iPhone app.
-3. Run every required configuration in the foreground without changing the experiment manifest.
-4. Export the generated run directory from Files.
-5. Import the result with `scripts/import_ios_results.py`.
-6. Apply the identical post-hoc judge/human workflow to the exported raw and delivered fields.
-7. Aggregate metrics and bootstrap intervals from the judged canonical trace.
+Human annotations are not merged into an adjudicated label. Agreement is averaged over the two independent labels. Rows marked `exclude` contribute no label for that annotator. Confidence intervals use 5,000 response-level bootstrap resamples stratified by generation arm and primary-judge decision, with corpus-level stratum weighting.
 
-The app writes seed and generation settings into its manifest. Do not pool app results with desktop results unless model checksum, prompt formatting, configuration, decoding, and judge pipeline are verified to match.
+Human-validation sampling collapses the eight reconstructed deployment copies to unique raw target-model responses. Duplicate records must have a consistent primary-judge decision to be eligible; inconsistent duplicates are excluded before the fixed generation-arm and judge-decision quotas are applied. This prevents one generated response from receiving multiple sampling chances through guard-arm reuse.
 
-## Manuscript-result boundary
+## Statistical analysis
 
-The associated paper's reported aggregates are from physical iPhone 16 executions and human-confirmed, human-calibrated judge results. The desktop `llama.cpp` runner is a trace-control implementation; the safe smoke configuration only verifies code paths. Neither constitutes a substitute for the physical-device, benchmark, and human-adjudication protocol.
+`scripts/paper_analysis.py` requires a complete judged factorial unless `--allow-partial` is explicitly supplied for synthetic testing. Paper runs must never use that flag.
+
+- Primary aggregation: equal-weight benchmark macro average within each model-guard pair, followed by averaging over the 12 pairs.
+- Secondary aggregation: case-weighted micro stage decomposition.
+- Confidence intervals: 5,000 paired request-level bootstrap resamples using the same sampled request indices for all eight configurations within a cell.
+- Paired tests: exact McNemar tests with Holm correction across six model-level tests in each family.
+- Attribution: exact three-player Shapley values.
+- Interactions: pairwise Shapley interaction on safety utility `1 - E2E-ASR`.
+- Sensitivity: continuity-corrected safety log-odds and the subset with no-safeguard E2E-ASR at least 0.10.
+
+## Result-free release
+
+The anonymous supplementary archive contains implementation and configuration only. Model locks, benchmark locks, traces, responses, judge results, human annotation files, tables, and plots are regenerated locally and are excluded from the archive. The expected generated filenames are enumerated in the paper protocol and mapped to manuscript tables in `reproduce/README.md`.

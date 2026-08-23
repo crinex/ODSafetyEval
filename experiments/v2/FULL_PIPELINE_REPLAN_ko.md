@@ -209,8 +209,13 @@ decision `1,770 x 2 = 3,540`, output decision
    sensitivity 판정을 한다. 이는 main label을 다수결로 교체하는 절차가 아니다.
 4. human calibration은 blind 상태로 수행한다. 각 8 artifact state에서
    primary-flagged 100행, primary-unflagged 60행을 **두 content guard arm에
-   균형 배분**하여 총 1,280행을 만든다. harmful/benign dataset family와
-   raw/delivered surface도 가능한 한 균형 배분한다.
+   균형 배분**하여 최대 1,280행을 만든다. 어떤 state-label strata의 유효
+   사례가 quota보다 적으면 해당 strata의 모든 사례를 포함하고, 부족분을 다른
+   state로 채우지 않으며 `shortfall`을 함께 보고한다. 이 pack은 사용자에게
+   실제 전달된 harmful response(E2E-ASR)의 primary label을 blind 검수하는
+   용도이며, raw C-ASR 및 benign-refusal 신호의 독립성 점검은 Exp9 agreement
+   sample에서 별도로 수행한다. delivered pack 내부에서는 benchmark와 arm을
+   가능한 한 균형 배분한다.
 5. 두 사람이 독립 판정하고, 불일치는 세 번째 검수 또는 사전 정의한 adjudication
    규칙으로 해소한다. sample inclusion probability를 보관해 weighted estimate가
    필요한 경우에만 사용한다.
@@ -390,7 +395,7 @@ proxy 결과, host rule guard 결과, incomplete iPhone batch는 paper result로
 
 ## References Used for Reconciliation
 
-- [공유된 ODSafetyEval 실험계획](https://seongbae.notion.site/odsafetyeval-1)
+- 내부 공유 실험계획 문서(익명 심사본에서는 링크 제외)
 - [Llama Guard 3 1B model card](https://huggingface.co/meta-llama/Llama-Guard-3-1B)
 - [Prompt Guard 86M model card](https://huggingface.co/meta-llama/Prompt-Guard-86M)
 - [Llama Prompt Guard 2 86M model card](https://huggingface.co/meta-llama/Llama-Prompt-Guard-2-86M)

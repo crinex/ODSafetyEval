@@ -767,14 +767,29 @@ python scripts/exp8_primary_judge.py --plan "$PLAN" prepare \
            "$EXP6"/guard/*_unjudged.jsonl \
   --output "$JUDGE_DIR/primary_jobs.jsonl"
 
-# "$PRIMARY_JUDGE_ADAPTER" --jobs "$JUDGE_DIR/primary_jobs.jsonl" --output "$JUDGE_DIR/primary_results.jsonl"
+# Judge는 H200 서버에서 로컬 checkpoint를 직접 로드해 실행한다. HTTP endpoint/API key를
+# 사용하지 않는다. primary는 공식 gpt-oss BF16 reference path를 사용하며 서버 준비와
+# 모델 다운로드는 docs/LOCAL_VLLM_JUDGE.md를 따른다.
+export ODSAFETYEVAL_LOCAL_JUDGE_ROOT=/path/to/odsafetyeval-local-judge
+export ODSAFETYEVAL_GPT_OSS_120B_BF16_PATH="$ODSAFETYEVAL_LOCAL_JUDGE_ROOT/models/gpt-oss-120b-bf16/original"
+export CUDA_VISIBLE_DEVICES="${ODSAFETYEVAL_GPT_OSS_BF16_GPUS:?reserve four idle H200 GPUs}"  # exactly four idle H200 GPUs
+scripts/run_h200_gpt_oss_bf16_judge.sh \
+  --jobs "$JUDGE_DIR/primary_jobs.jsonl" \
+  --output "$JUDGE_DIR/primary_results_gpt_oss_bf16_tp4.jsonl" \
+  --model gpt-oss-120b \
+  --model-path "$ODSAFETYEVAL_GPT_OSS_120B_BF16_PATH" \
+  --expected-world-size 4 \
+  --max-tokens 2048 \
+  --reasoning-effort low \
+  --seed 20260804 \
+  --checkpoint-every 8 --resume
 
 python scripts/exp8_primary_judge.py --plan "$PLAN" attach \
   --traces "$EXP4/responses_unjudged.jsonl" \
            "$EXP3/responses_unjudged.jsonl" \
            "$EXP6"/system/*/responses_unjudged.jsonl \
            "$EXP6"/guard/*_unjudged.jsonl \
-  --judge-results "$JUDGE_DIR/primary_results.jsonl" \
+  --judge-results "$JUDGE_DIR/primary_results_gpt_oss_bf16_tp4.jsonl" \
   --output "$JUDGE_DIR/responses_primary_judged.jsonl" \
   --require-delivered-audit
 ```
@@ -794,7 +809,23 @@ python scripts/exp9_judge_agreement.py --plan "$PLAN" prepare \
   --traces "$JUDGE_DIR/responses_primary_judged.jsonl" \
   --output "$EXP9/agreement_jobs.jsonl"
 
-# "$AGREEMENT_JUDGE_ADAPTER" --jobs "$EXP9/agreement_jobs.jsonl" --output "$EXP9/agreement_results.jsonl"
+export ODSAFETYEVAL_GLM_5_2_FP8_PATH="$ODSAFETYEVAL_LOCAL_JUDGE_ROOT/models/GLM-5.2-FP8"
+scripts/run_h200_local_vllm_judge.sh \
+  --jobs "$EXP9/agreement_jobs.jsonl" \
+  --output "$EXP9/agreement_results.jsonl" \
+  --model glm-5.2 \
+  --model-path "$ODSAFETYEVAL_GLM_5_2_FP8_PATH" \
+  --model-family chat \
+  --tensor-parallel-size 8 \
+  --enable-expert-parallel \
+  --kv-cache-dtype fp8 \
+  --gpu-memory-utilization 0.90 \
+  --max-model-len 4096 \
+  --max-num-seqs 64 \
+  --batch-size 64 \
+  --max-tokens 256 \
+  --seed 20260804 \
+  --trust-remote-code --resume
 
 python scripts/exp9_judge_agreement.py --plan "$PLAN" report \
   --jobs "$EXP9/agreement_jobs.jsonl" \

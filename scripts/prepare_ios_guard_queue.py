@@ -146,7 +146,13 @@ def _batch_fingerprint(
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()[:16]
 
 
-def _queue_scope(paths: Iterable[Path]) -> str:
+def _queue_scope(
+    paths: Iterable[Path],
+    *,
+    arm_ids: Iterable[str] = (),
+    task_ids: Iterable[str] = (),
+    queue_label: str = "",
+) -> str:
     """Return a stable namespace for one declared queue input set.
 
     Different experiments can intentionally submit the same canonical guard
@@ -163,7 +169,56 @@ def _queue_scope(paths: Iterable[Path]) -> str:
         digest.update(b"\0")
         digest.update(sha256_file(resolved).encode("ascii"))
         digest.update(b"\0")
+    normalized_arms = sorted(set(arm_ids))
+    normalized_tasks = sorted(set(task_ids))
+    if normalized_arms or normalized_tasks or queue_label:
+        # A filtered rerun must not reuse a historical work-order ID for the
+        # same canonical decision task.  The selection and label provide an
+        # explicit audit namespace while preserving IDs for unfiltered queues.
+        digest.update(b"selected_arms\0")
+        for arm_id in normalized_arms:
+            digest.update(arm_id.encode("utf-8"))
+            digest.update(b"\0")
+        digest.update(b"selected_tasks\0")
+        for task_id in normalized_tasks:
+            digest.update(task_id.encode("utf-8"))
+            digest.update(b"\0")
+        digest.update(b"queue_label\0")
+        digest.update(queue_label.encode("utf-8"))
+        digest.update(b"\0")
     return digest.hexdigest()[:16]
+
+
+def _select_rows(
+    rows: Iterable[dict[str, Any]],
+    *,
+    device_id: str,
+    arm_ids: Iterable[str],
+    task_ids: Iterable[str] = (),
+) -> list[dict[str, Any]]:
+    """Return requested iPhone guard tasks with explicit selection validation."""
+    device_rows = [row for row in rows if str(row.get("device_id")) == device_id]
+    requested = set(arm_ids)
+    selected = device_rows
+    if requested:
+        available = {str(row.get("arm_id", "")) for row in device_rows}
+        missing = sorted(requested - available)
+        if missing:
+            raise ExperimentPlanError(
+                f"no iPhone guard tasks found for requested arm_id(s): {', '.join(missing)}"
+            )
+        selected = [row for row in selected if str(row.get("arm_id")) in requested]
+
+    requested_tasks = set(task_ids)
+    if requested_tasks:
+        available_tasks = {str(row.get("task_id", "")) for row in selected}
+        missing_tasks = sorted(requested_tasks - available_tasks)
+        if missing_tasks:
+            raise ExperimentPlanError(
+                f"no selected iPhone guard task(s): {', '.join(missing_tasks[:3])}"
+            )
+        selected = [row for row in selected if str(row.get("task_id")) in requested_tasks]
+    return selected
 
 
 def _spec(
@@ -273,6 +328,23 @@ def main() -> int:
     parser.add_argument("--device", required=True)
     parser.add_argument("--device-id", default="iphone17pro")
     parser.add_argument("--bundle-id", default="org.odsafetyeval.ios")
+    parser.add_argument(
+        "--arm-id",
+        action="append",
+        default=[],
+        help="Restrict the queue to one guard arm; repeatable.",
+    )
+    parser.add_argument(
+        "--task-id",
+        action="append",
+        default=[],
+        help="Restrict the queue to exact canonical guard task IDs; repeatable.",
+    )
+    parser.add_argument(
+        "--queue-label",
+        default="",
+        help="Audit label that creates a distinct physical work-order namespace.",
+    )
     parser.add_argument("--batch-size", type=int, default=100)
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
@@ -281,10 +353,21 @@ def main() -> int:
 
     plan = load_plan(args.plan)
     plan_hash = sha256_file(plan.path)
-    queue_scope = _queue_scope(args.jobs)
-    rows = [row for row in _task_rows(args.jobs) if str(row.get("device_id")) == args.device_id]
+    all_rows = _task_rows(args.jobs)
+    rows = _select_rows(
+        all_rows,
+        device_id=args.device_id,
+        arm_ids=args.arm_id,
+        task_ids=args.task_id,
+    )
     if not rows:
         raise SystemExit(f"no iPhone guard tasks found for device_id={args.device_id}")
+    queue_scope = _queue_scope(
+        args.jobs,
+        arm_ids=args.arm_id,
+        task_ids=args.task_id,
+        queue_label=args.queue_label,
+    )
     grouped: dict[tuple[str, str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for row in rows:
         grouped[_group_key(row)].append(row)
@@ -363,6 +446,9 @@ def main() -> int:
         "plan_path": str(plan.path),
         "plan_sha256": plan_hash,
         "queue_scope": queue_scope,
+        "arm_filter": sorted(set(args.arm_id)),
+        "task_filter": sorted(set(args.task_id)),
+        "queue_label": args.queue_label,
         "physical_device": args.device,
         "logical_device_id": args.device_id,
         "bundle_id": args.bundle_id,

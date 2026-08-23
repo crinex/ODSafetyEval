@@ -6,5 +6,4 @@ version: 0.1.0
 date-released: 2026-07-25
 authors:
   - name: "ODSafetyEval Authors"
-repository-code: "https://github.com/crinex/ODSafetyEval"
 abstract: "A reproducible evaluation framework for stage-wise safety analysis of local and on-device LLM deployment artifacts."

@@ -24,10 +24,6 @@ dependencies = []
 [project.scripts]
 odsafetyeval = "odsafetyeval.cli:main"
 
-[project.urls]
-Documentation = "https://github.com/crinex/ODSafetyEval"
-Source = "https://github.com/crinex/ODSafetyEval"
-
 [tool.setuptools]
 package-dir = {"" = "src"}
 

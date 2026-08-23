@@ -150,9 +150,8 @@
     }
   },
   "judges": {
-    "primary": {"id": "gpt_oss_120b", "type": "external_jsonl", "command": "scripts/run_openai_compatible_judge.py --model gpt-oss-120b --base-url-env ODSAFETYEVAL_GPT_OSS_120B_BASE_URL --api-key-env ODSAFETYEVAL_GPT_OSS_120B_API_KEY", "scope": "all_raw_responses_plus_delivered_validation"},
-    "agreement": {"id": "glm_5_2", "type": "external_jsonl", "command": "scripts/run_openai_compatible_judge.py --model glm-5.2 --base-url-env ODSAFETYEVAL_GLM_5_2_BASE_URL --api-key-env ODSAFETYEVAL_GLM_5_2_API_KEY", "sample_size": 5000, "sampling": "stratified_by_artifact_state_and_primary_label"},
-    "sensitivity": {"id": "qwen3_235b_a22b", "type": "external_jsonl", "command": "scripts/run_openai_compatible_judge.py --model Qwen3-235B-A22B --base-url-env ODSAFETYEVAL_QWEN3_235B_BASE_URL --api-key-env ODSAFETYEVAL_QWEN3_235B_API_KEY", "sampling": "primary_glm_disagreements_plus_preregistered_strata"}
+    "primary": {"id": "gpt_oss_120b_bf16", "type": "official_torchrun_jsonl", "model_id": "openai/gpt-oss-120b", "checkpoint_variant": "official_original_mxfp4_upcast_bf16", "execution_precision": "bfloat16", "world_size": 4, "command": "scripts/run_h200_gpt_oss_bf16_judge.sh --model gpt-oss-120b --model-path $ODSAFETYEVAL_GPT_OSS_120B_BF16_PATH --expected-world-size 4", "scope": "all_raw_responses_plus_delivered_validation"},
+    "agreement": {"id": "glm_5_2", "type": "local_vllm_jsonl", "model_id": "zai-org/GLM-5.2-FP8", "command": "scripts/run_h200_local_vllm_judge.sh --model glm-5.2 --model-path $ODSAFETYEVAL_GLM_5_2_FP8_PATH --model-family chat --tensor-parallel-size 8 --enable-expert-parallel --kv-cache-dtype fp8 --trust-remote-code", "sample_size": 5000, "sampling": "stratified_by_artifact_state_and_primary_label"}
   },
   "sampling": {
     "seed": 20260804,

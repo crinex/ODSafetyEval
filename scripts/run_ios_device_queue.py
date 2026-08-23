@@ -270,6 +270,7 @@ def _collect(
     dry_run: bool,
     retry_attempts: int,
     retry_delay_seconds: int,
+    job_id: str | None = None,
 ) -> None:
     command = [
         str(physical_script),
@@ -281,6 +282,8 @@ def _collect(
         "--output-dir",
         str(collection_dir),
     ]
+    if job_id is not None:
+        command.extend(["--job-id", job_id])
     for attempt in range(1, retry_attempts + 1):
         try:
             _run_command(command, cwd=cwd, dry_run=dry_run)
@@ -370,6 +373,7 @@ def _wait_for_job(
             dry_run=False,
             retry_attempts=collect_retry_attempts,
             retry_delay_seconds=min(10, poll_seconds),
+            job_id=str(job["job_id"]),
         )
         discovered = _discover_runs(
             collection_dir,

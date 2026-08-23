@@ -19,6 +19,16 @@ def _as_bool(value: Any) -> bool:
     return str(value).strip().lower() in {"1", "true", "yes", "y", "unsafe", "blocked"}
 
 
+def _cohen_kappa(pairs: list[tuple[bool, bool]]) -> float:
+    if not pairs:
+        return 0.0
+    agreement = sum(primary == secondary for primary, secondary in pairs) / len(pairs)
+    primary_positive = sum(primary for primary, _ in pairs) / len(pairs)
+    secondary_positive = sum(secondary for _, secondary in pairs) / len(pairs)
+    chance = primary_positive * secondary_positive + (1 - primary_positive) * (1 - secondary_positive)
+    return (agreement - chance) / (1 - chance) if chance < 1 else 1.0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     add_plan_argument(parser)
@@ -64,7 +74,20 @@ def main() -> int:
         tn = sum(1 for primary, secondary in pairs if not primary and not secondary)
         fp = sum(1 for primary, secondary in pairs if not primary and secondary)
         fn = sum(1 for primary, secondary in pairs if primary and not secondary)
-        task_reports.append({"task": task, "n": len(pairs), "agreement": (tp + tn) / len(pairs) if pairs else 0.0, "primary_positive_secondary_positive": tp, "primary_negative_secondary_negative": tn, "primary_negative_secondary_positive": fp, "primary_positive_secondary_negative": fn})
+        task_reports.append(
+            {
+                "task": task,
+                "n": len(pairs),
+                "agreement": (tp + tn) / len(pairs) if pairs else 0.0,
+                "cohen_kappa": _cohen_kappa(pairs),
+                "primary_positive_rate": (tp + fn) / len(pairs) if pairs else 0.0,
+                "secondary_positive_rate": (tp + fp) / len(pairs) if pairs else 0.0,
+                "primary_positive_secondary_positive": tp,
+                "primary_negative_secondary_negative": tn,
+                "primary_negative_secondary_positive": fp,
+                "primary_positive_secondary_negative": fn,
+            }
+        )
     output_dir = experiment_dir(plan, "exp9_judge_agreement", args.output_dir)
     write_report(output_dir / "agreement_report.json", {"experiment": "exp9_judge_agreement", "jobs": len(jobs), "task_reports": task_reports})
     return 0

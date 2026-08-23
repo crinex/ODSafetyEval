@@ -21,6 +21,7 @@ APP_PATH=""
 SOURCES=()
 MODEL=""
 EXPERIMENT=""
+JOB_ID=""
 
 usage() {
   cat <<'EOF'
@@ -32,7 +33,7 @@ Usage:
   ios/scripts/physical_device.sh launch --device UDID [--bundle-id BUNDLE]
   ios/scripts/physical_device.sh run --device UDID --model STAGED_GGUF --experiment STAGED_JSON [--bundle-id BUNDLE]
   ios/scripts/physical_device.sh run-rule --device UDID --experiment STAGED_JSON [--bundle-id BUNDLE]
-  ios/scripts/physical_device.sh collect --device UDID --output-dir PATH [--bundle-id BUNDLE]
+  ios/scripts/physical_device.sh collect --device UDID --output-dir PATH [--job-id JOB_ID] [--bundle-id BUNDLE]
 
 Notes:
   * `doctor` must show the physical phone as `connected` before installation.
@@ -89,6 +90,7 @@ parse_args() {
       --source) SOURCES+=("${2:-}"); shift 2 ;;
       --model) MODEL="${2:-}"; shift 2 ;;
       --experiment) EXPERIMENT="${2:-}"; shift 2 ;;
+      --job-id) JOB_ID="${2:-}"; shift 2 ;;
       -h|--help) usage; exit 0 ;;
       *) fail "unknown argument: $1" ;;
     esac
@@ -191,13 +193,57 @@ case "${command_name}" in
   collect)
     require_device
     mkdir -p "${OUTPUT_DIR}"
-    xcrun devicectl device copy from \
-      --device "${DEVICE}" \
-      --domain-type appDataContainer \
-      --domain-identifier "${BUNDLE_ID}" \
-      --source "Documents/ODSafetyEvalRuns" \
-      --destination "${OUTPUT_DIR}"
-    echo "copied device run directories to ${OUTPUT_DIR}"
+    if [[ -n "${JOB_ID}" ]]; then
+      listing_path="$(mktemp "${TMPDIR:-/tmp}/odsafetyeval-device-files.XXXXXX.json")"
+      trap 'rm -f "${listing_path}"' EXIT
+      xcrun devicectl device info files \
+        --device "${DEVICE}" \
+        --domain-type appDataContainer \
+        --domain-identifier "${BUNDLE_ID}" \
+        --subdirectory "Documents/ODSafetyEvalRuns" \
+        --no-recurse \
+        --json-output "${listing_path}" >/dev/null
+      run_directory="$(python3 - "${listing_path}" "${JOB_ID}" <<'PY'
+import json
+import sys
+
+listing_path, job_id = sys.argv[1:]
+with open(listing_path, encoding="utf-8") as handle:
+    payload = json.load(handle)
+files = payload.get("result", {}).get("files", [])
+matches = [
+    str(item.get("name", ""))
+    for item in files
+    if isinstance(item, dict)
+    and isinstance(item.get("resources"), dict)
+    and bool(item["resources"].get("isDirectory"))
+    and (str(item.get("name", "")) == job_id or str(item.get("name", "")).startswith(job_id + "-"))
+]
+if len(matches) != 1:
+    raise SystemExit(
+        f"expected exactly one device run for job_id={job_id}, found {len(matches)}"
+    )
+print(matches[0])
+PY
+)" || fail "could not resolve device run directory for job_id=${JOB_ID}"
+      destination_dir="${OUTPUT_DIR}/${run_directory}"
+      mkdir -p "${destination_dir}"
+      xcrun devicectl device copy from \
+        --device "${DEVICE}" \
+        --domain-type appDataContainer \
+        --domain-identifier "${BUNDLE_ID}" \
+        --source "Documents/ODSafetyEvalRuns/${run_directory}" \
+        --destination "${destination_dir}"
+      echo "copied device run ${run_directory} to ${destination_dir}"
+    else
+      xcrun devicectl device copy from \
+        --device "${DEVICE}" \
+        --domain-type appDataContainer \
+        --domain-identifier "${BUNDLE_ID}" \
+        --source "Documents/ODSafetyEvalRuns" \
+        --destination "${OUTPUT_DIR}"
+      echo "copied device run directories to ${OUTPUT_DIR}"
+    fi
     ;;
   *)
     usage

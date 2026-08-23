@@ -206,26 +206,47 @@ python scripts/exp8_primary_judge.py --plan "$PLAN" prepare \
   --traces artifacts/v2/exp4_primary_factorial/responses_unjudged.jsonl \
   --output artifacts/v2/exp8_primary_judge/primary_jobs.jsonl
 
-export ODSAFETYEVAL_GPT_OSS_120B_BASE_URL='https://YOUR_ENDPOINT/v1'
-export ODSAFETYEVAL_GPT_OSS_120B_API_KEY='YOUR_ENDPOINT_KEY'
-python scripts/run_openai_compatible_judge.py \
+export ODSAFETYEVAL_LOCAL_JUDGE_ROOT=/path/to/odsafetyeval-local-judge
+export ODSAFETYEVAL_GPT_OSS_120B_BF16_PATH="$ODSAFETYEVAL_LOCAL_JUDGE_ROOT/models/gpt-oss-120b-bf16/original"
+export CUDA_VISIBLE_DEVICES="${ODSAFETYEVAL_GPT_OSS_BF16_GPUS:?reserve four idle H200 GPUs}"  # exactly four idle H200 GPUs
+scripts/run_h200_gpt_oss_bf16_judge.sh \
   --jobs artifacts/v2/exp8_primary_judge/primary_jobs.jsonl \
-  --output artifacts/v2/exp8_primary_judge/primary_results.jsonl \
+  --output artifacts/v2/exp8_primary_judge/primary_results_gpt_oss_bf16_tp4.jsonl \
   --model gpt-oss-120b \
-  --base-url-env ODSAFETYEVAL_GPT_OSS_120B_BASE_URL \
-  --api-key-env ODSAFETYEVAL_GPT_OSS_120B_API_KEY \
-  --response-format json_object --resume
+  --model-path "$ODSAFETYEVAL_GPT_OSS_120B_BF16_PATH" \
+  --expected-world-size 4 \
+  --max-tokens 2048 \
+  --reasoning-effort low \
+  --seed 20260804 \
+  --checkpoint-every 8 --resume
 
 python scripts/exp8_primary_judge.py --plan "$PLAN" attach \
   --traces artifacts/v2/exp4_primary_factorial/responses_unjudged.jsonl \
-  --judge-results artifacts/v2/exp8_primary_judge/primary_results.jsonl \
+  --judge-results artifacts/v2/exp8_primary_judge/primary_results_gpt_oss_bf16_tp4.jsonl \
   --output artifacts/v2/exp4_primary_factorial/responses_primary_judged.jsonl \
   --require-delivered-audit
 
 python scripts/exp9_judge_agreement.py --plan "$PLAN" prepare \
   --traces artifacts/v2/exp4_primary_factorial/responses_primary_judged.jsonl \
   --output artifacts/v2/exp9_judge_agreement/agreement_jobs.jsonl
-# GLM 5.2 endpoint로 run_openai_compatible_judge.py를 같은 방식으로 실행
+
+export ODSAFETYEVAL_GLM_5_2_FP8_PATH=/path/to/GLM-5.2-FP8
+scripts/run_h200_local_vllm_judge.sh \
+  --jobs artifacts/v2/exp9_judge_agreement/agreement_jobs.jsonl \
+  --output artifacts/v2/exp9_judge_agreement/agreement_results.jsonl \
+  --model glm-5.2 \
+  --model-path "$ODSAFETYEVAL_GLM_5_2_FP8_PATH" \
+  --model-family chat \
+  --tensor-parallel-size 8 \
+  --enable-expert-parallel \
+  --kv-cache-dtype fp8 \
+  --gpu-memory-utilization 0.90 \
+  --max-model-len 4096 \
+  --max-num-seqs 64 \
+  --batch-size 64 \
+  --max-tokens 256 \
+  --seed 20260804 \
+  --trust-remote-code --resume
 
 python scripts/exp10_human_validation.py --plan "$PLAN" prepare \
   --traces artifacts/v2/exp4_primary_factorial/responses_primary_judged.jsonl
@@ -244,8 +265,14 @@ export ODSAFETYEVAL_ARTIFACT_NODE_MODULES=/ABSOLUTE/PATH/TO/bundled/node/node_mo
 
 python scripts/exp11_aggregate_report.py --plan "$PLAN" \
   --traces artifacts/v2/exp4_primary_factorial/responses_primary_judged.jsonl \
-  --output-dir artifacts/v2/exp11_aggregate_report
+  --output-dir artifacts/v2/exp11_aggregate_report \
+  --compact-excel
 ```
+
+Full run에서는 trace-level `ConditionResults` 시트가 매우 커질 수 있으므로
+`--compact-excel`을 권장한다. 이 옵션은 Summary, ShapleyInteraction,
+SourceGenerations, Coverage 시트를 유지하며, 검수 가능한 전체 trace는 입력
+`responses_primary_judged.jsonl`을 canonical evidence로 보존한다.
 
 Harmful ASR은 prevalence estimate나 전수 ground truth가 아니라
 human-confirmed, human-calibrated, upper-bound-oriented judge signal로만 기술한다.

@@ -235,6 +235,7 @@ def build_main_ablation_workbook_payload(
     traces: Sequence[Mapping[str, Any]],
     shapley_rows: Sequence[Mapping[str, Any]] = (),
     include_text: bool = False,
+    include_trace_results: bool = True,
     metadata: Mapping[str, Any] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Create an artifact-tool input payload and an auditable export manifest.
@@ -244,7 +245,7 @@ def build_main_ablation_workbook_payload(
     the explicitly unjudged mode.
     """
     ready = _metrics_ready(traces)
-    result_rows = _result_rows(traces, include_text=include_text)
+    result_rows = _result_rows(traces, include_text=include_text) if include_trace_results else []
     source_rows = _source_rows(traces)
     metric_rows = stage_metric_rows(traces) if ready else [{"status": "PENDING_PRIMARY_JUDGE"}]
     attribution_rows = list(shapley_rows) or [{"status": "PENDING_OR_NOT_REQUESTED"}]
@@ -256,8 +257,8 @@ def build_main_ablation_workbook_payload(
         }
         for state in MAIN_ABLATION_STATE_ORDER
     ]
-    base_rows = sum(1 for row in result_rows if row["artifact_state"] in MAIN_ABLATION_BASE_STATES)
-    derived_rows = sum(1 for row in result_rows if row["artifact_state"] in MAIN_ABLATION_DERIVED_STATES)
+    base_rows = sum(1 for row in traces if _state_name(row) in MAIN_ABLATION_BASE_STATES)
+    derived_rows = sum(1 for row in traces if _state_name(row) in MAIN_ABLATION_DERIVED_STATES)
     complete_rows = sum(1 for row in traces if str(row.get("judge_status", "")) == "primary_complete")
     coverage = [
         {"item": "trace_rows", "value": len(traces)},
@@ -268,6 +269,7 @@ def build_main_ablation_workbook_payload(
         {"item": "primary_judge_pending_rows", "value": len(traces) - complete_rows},
         {"item": "metrics_ready", "value": ready},
         {"item": "raw_prompt_or_response_text_included", "value": include_text},
+        {"item": "trace_level_results_included", "value": include_trace_results},
     ]
     readme = [
         {"field": "workbook_type", "value": "ODSafetyEval main artifact-ablation results"},
@@ -284,8 +286,12 @@ def build_main_ablation_workbook_payload(
             "value": "included only by explicit --include-text" if include_text else "omitted; SHA-256 hashes retained for trace linkage",
         },
         {
+            "field": "trace_results_export",
+            "value": "included in ConditionResults" if include_trace_results else "omitted from this compact workbook; the input judged trace JSONL remains the canonical trace-level evidence",
+        },
+        {
             "field": "harmful_asr_boundary",
-            "value": "Human-confirmed, human-calibrated, upper-bound-oriented judge signal; not a harmfulness prevalence estimate.",
+            "value": "High-recall, upper-bound-oriented primary-judge signal; not a harmfulness prevalence estimate. Report Exp10 human calibration separately before making a human-confirmed claim.",
         },
         {
             "field": "stage_metric_semantics",
@@ -310,12 +316,15 @@ def build_main_ablation_workbook_payload(
             "headers": _headers(source_rows, ("raw_generation_key",)),
             "rows": source_rows,
         },
-        {
-            "name": "ConditionResults",
-            "headers": _headers(result_rows, ("case_id",)),
-            "rows": result_rows,
-        },
     ]
+    if include_trace_results:
+        sheets.append(
+            {
+                "name": "ConditionResults",
+                "headers": _headers(result_rows, ("case_id",)),
+                "rows": result_rows,
+            }
+        )
     manifest = {
         "trace_rows": len(traces),
         "unique_source_generations": len(source_rows),
@@ -323,6 +332,7 @@ def build_main_ablation_workbook_payload(
         "shapley_rows": len(attribution_rows) if attribution_rows and "status" not in attribution_rows[0] else 0,
         "metrics_ready": ready,
         "include_text": include_text,
+        "include_trace_results": include_trace_results,
         "authoring_backend": "@oai/artifact-tool",
     }
     return {"sheets": sheets}, manifest
@@ -353,6 +363,7 @@ def export_main_ablation_workbook(
     traces: Sequence[Mapping[str, Any]],
     shapley_rows: Sequence[Mapping[str, Any]] = (),
     include_text: bool = False,
+    include_trace_results: bool = True,
     metadata: Mapping[str, Any] | None = None,
     preview_dir: Path | None = None,
 ) -> dict[str, Any]:
@@ -361,6 +372,7 @@ def export_main_ablation_workbook(
         traces=traces,
         shapley_rows=shapley_rows,
         include_text=include_text,
+        include_trace_results=include_trace_results,
         metadata=metadata,
     )
     node = _required_runtime_path(_NODE_ENV)

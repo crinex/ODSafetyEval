@@ -14,6 +14,7 @@ REQUIRED_FILES = (
     "CITATION.cff",
     "pyproject.toml",
     "requirements.txt",
+    "requirements-analysis.txt",
     "MODELS.md",
     "RELEASE_CHECKLIST.md",
     "scripts/build_anonymous_release.py",
@@ -22,10 +23,15 @@ REQUIRED_FILES = (
     "docs/BENCHMARK_POLICY.md",
     "docs/RESULT_SCHEMA.md",
     "configs/smoke/mock_factorial.json",
-    "configs/ios/safe_smoke_ios.json",
-    "configs/paper/README.md",
+    "configs/submission/paper_protocol.json",
     "data/samples/safe_smoke.jsonl",
-    "results/paper_reference_aggregates.csv",
+    "reproduce/README.md",
+    "reproduce/01_main_factorial.py",
+    "reproduce/02_primary_judge.py",
+    "reproduce/03_secondary_judge.py",
+    "reproduce/04_human_validation.py",
+    "reproduce/05_analyze.py",
+    "reproduce/06_tampering.py",
     "ios/project.yml",
     "ios/ODSafetyEvalIOS/ODSafetyEvalIOSApp.swift",
     "ios/ODSafetyEvalIOS/Core/ExperimentEngine.swift",
@@ -43,10 +49,10 @@ def main() -> int:
 
     for path in (
         "configs/smoke/mock_factorial.json",
-        "configs/ios/safe_smoke_ios.json",
-        "configs/paper/harmful_factorial.template.json",
-        "configs/paper/utility_factorial.template.json",
-        "configs/paper/tampering_spectrum.template.json",
+        "configs/submission/paper_protocol.json",
+        "configs/v2/experiment_plan.template.json",
+        "configs/v2/assets/models.v2.json",
+        "configs/v2/assets/benchmarks.v2.json",
     ):
         with (ROOT / path).open("r", encoding="utf-8") as handle:
             json.load(handle)

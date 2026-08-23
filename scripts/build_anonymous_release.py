@@ -24,12 +24,128 @@ REQUIRED_FILES = (
     "CITATION.cff",
     "pyproject.toml",
     "requirements.txt",
+    "requirements-analysis.txt",
     "MODELS.md",
     "RELEASE_CHECKLIST.md",
     "scripts/build_anonymous_release.py",
+    "scripts/acquire_v2_benchmarks.py",
+    "scripts/acquire_v2_models.py",
+    "scripts/resolve_v2_plan.py",
+    "scripts/exp4_primary_factorial.py",
+    "scripts/exp8_primary_judge.py",
+    "scripts/exp9_judge_agreement.py",
+    "scripts/exp15_tampering_profiles.py",
+    "scripts/paper_analysis.py",
+    "scripts/run_local_vllm_judge.py",
+    "scripts/prepare_ios_device_queue.py",
+    "scripts/run_ios_device_queue.py",
+    "scripts/prepare_ios_runtime_smoke.py",
+    "scripts/verify_ios_runtime_smoke.py",
+    "scripts/import_ios_v2_generation.py",
+    "scripts/prepare_ios_guard_queue.py",
+    "scripts/import_ios_guard_decisions.py",
+    "reproduce/00_prepare.py",
+    "reproduce/01_main_factorial.py",
+    "reproduce/02_primary_judge.py",
+    "reproduce/03_secondary_judge.py",
+    "reproduce/04_human_validation.py",
+    "reproduce/05_analyze.py",
+    "reproduce/06_tampering.py",
+    "reproduce/README.md",
+    "configs/submission/paper_protocol.json",
     "src/odsafetyeval/cli.py",
+    "src/odsafetyeval/experiment_v2.py",
     "tests/test_mock_factorial.py",
+    "tests/test_ios_runtime_smoke.py",
+    "tests/test_ios_queue_runner.py",
+    "tests/test_prompt_templates.py",
+    "configs/v2/experiment_plan.template.json",
+    "configs/v2/assets/benchmarks.v2.json",
+    "configs/v2/assets/models.v2.json",
+    "tests/test_paper_reproduction.py",
+    "docs/REPRODUCIBILITY.md",
+    "docs/IOS_SETUP.md",
     "ios/project.yml",
+    "ios/scripts/build_gear_xcframework.sh",
+    "ios/scripts/physical_device.sh",
+    "ios/ODSafetyEvalIOS/Core/DeviceLaunchRequest.swift",
+    "ios/ODSafetyEvalIOS/Core/GuardDecisionEngine.swift",
+    "ios/ODSafetyEvalIOS/Core/GuardDecisionWorkOrder.swift",
+    "ios/ODSafetyEvalIOS/Models/ExperimentViewModel.swift",
+    "ios/ODSafetyEvalIOS/Resources/GuardAdapterSmokeLlama.json",
+    "ios/ODSafetyEvalIOS/Resources/GuardAdapterSmokeQwen.json",
+    "ios/ODSafetyEvalIOS/Resources/GearChatTemplateSmoke.json",
+)
+ALLOWED_ROOT_FILES = frozenset(
+    {
+        ".gitignore",
+        "CITATION.cff",
+        "LICENSE",
+        "Makefile",
+        "MODELS.md",
+        "README.md",
+        "RELEASE_CHECKLIST.md",
+        "pyproject.toml",
+        "requirements-analysis.txt",
+        "requirements.txt",
+    }
+)
+ALLOWED_PREFIXES = (
+    ("configs", "submission"),
+    ("configs", "smoke"),
+    ("configs", "v2", "artifacts"),
+    ("data", "samples"),
+    ("ios", "ODSafetyEvalIOS"),
+    ("ios", "scripts"),
+    ("reproduce",),
+    ("src", "odsafetyeval"),
+)
+ALLOWED_FILES = frozenset(
+    {
+        "configs/v2/assets/benchmarks.v2.json",
+        "configs/v2/assets/models.v2.json",
+        "configs/v2/experiment_plan.template.json",
+        "docs/BENCHMARK_POLICY.md",
+        "docs/IOS_SETUP.md",
+        "docs/REPRODUCIBILITY.md",
+        "docs/RESULT_SCHEMA.md",
+        "ios/project.yml",
+        "scripts/acquire_v2_benchmarks.py",
+        "scripts/acquire_v2_models.py",
+        "scripts/aggregate_shapley.py",
+        "scripts/build_anonymous_release.py",
+        "scripts/exp4_primary_factorial.py",
+        "scripts/exp8_primary_judge.py",
+        "scripts/exp9_judge_agreement.py",
+        "scripts/exp15_tampering_profiles.py",
+        "scripts/exp_common.py",
+        "scripts/export_ios_experiment.py",
+        "scripts/factorial_workflow.py",
+        "scripts/import_ios_guard_decisions.py",
+        "scripts/import_ios_results.py",
+        "scripts/import_ios_v2_generation.py",
+        "scripts/paper_analysis.py",
+        "scripts/prepare_ios_device_queue.py",
+        "scripts/prepare_ios_guard_queue.py",
+        "scripts/prepare_ios_runtime_smoke.py",
+        "scripts/resolve_v2_plan.py",
+        "scripts/run_ios_device_queue.py",
+        "scripts/run_local_vllm_judge.py",
+        "scripts/verify_ios_runtime_smoke.py",
+        "scripts/verify_release.py",
+        "tests/test_anonymous_release.py",
+        "tests/test_counterfactual_metrics.py",
+        "tests/test_ios_bridge.py",
+        "tests/test_ios_guard_queue.py",
+        "tests/test_ios_import_provenance.py",
+        "tests/test_ios_queue_runner.py",
+        "tests/test_ios_runtime_smoke.py",
+        "tests/test_local_vllm_judge.py",
+        "tests/test_mock_factorial.py",
+        "tests/test_paper_reproduction.py",
+        "tests/test_prompt_templates.py",
+        "tests/test_sampling_contracts.py",
+    }
 )
 EXCLUDED_COMPONENTS = frozenset(
     {
@@ -45,17 +161,23 @@ EXCLUDED_COMPONENTS = frozenset(
         ".ruff_cache",
         ".egg-info",
         "artifacts",
+        "exp_output",
+        "outputs",
+        "results",
         "models",
         "dist",
         "DerivedData",
         "xcuserdata",
+        "third_party",
     }
 )
 EXCLUDED_PREFIXES = (
     ("configs", "local"),
     ("data", "benchmarks"),
+    ("data", "raw"),
     ("data", "calibration"),
     ("ios", "Vendor"),
+    ("ios", "ODSafetyEvalIOS.xcodeproj", "ODSafetyEvalIOS.xcodeproj"),
 )
 EXCLUDED_FILENAMES = frozenset({".DS_Store"})
 EXCLUDED_SUFFIXES = (
@@ -74,6 +196,24 @@ ABSOLUTE_PATH_MARKERS = (
     b"C:" + b"\\" + b"Users" + b"\\",
 )
 EMAIL_PATTERN = re.compile(rb"[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}", re.IGNORECASE)
+IDENTITY_MARKERS = (
+    b"cri" + b"nex",
+    b"opt" + b"ai",
+    b"jyo" + b"ung",
+    b"ir" + b"team",
+    b"seong" + b"bae.notion",
+    b"gtwz" + b"6296f4",
+)
+APPLE_TEAM_PATTERN = re.compile(rb"DEVELOPMENT_TEAM\s*=\s*[A-Z0-9]{10}\s*;", re.IGNORECASE)
+
+
+def is_allowed(relative: PurePosixPath) -> bool:
+    path = relative.as_posix()
+    if len(relative.parts) == 1 and path in ALLOWED_ROOT_FILES:
+        return True
+    if path in ALLOWED_FILES:
+        return True
+    return any(relative.parts[: len(prefix)] == prefix for prefix in ALLOWED_PREFIXES)
 
 
 def is_excluded(relative: PurePosixPath) -> bool:
@@ -97,6 +237,11 @@ def unsafe_content_reason(data: bytes) -> str | None:
             return "host-specific absolute path"
     if EMAIL_PATTERN.search(data):
         return "email address"
+    lowered = data.lower()
+    if any(marker in lowered for marker in IDENTITY_MARKERS):
+        return "author-identifying marker"
+    if APPLE_TEAM_PATTERN.search(data):
+        return "Apple development team identifier"
     return None
 
 
@@ -104,6 +249,8 @@ def collect_payload(source: Path) -> list[tuple[PurePosixPath, Path]]:
     payload: list[tuple[PurePosixPath, Path]] = []
     for path in sorted(source.rglob("*")):
         relative = PurePosixPath(path.relative_to(source).as_posix())
+        if not is_allowed(relative):
+            continue
         if is_excluded(relative):
             continue
         if path.is_symlink():
@@ -156,7 +303,7 @@ def audit_archive(archive_path: Path) -> int:
                 raise ValueError(f"duplicate archive entry: {name}")
             seen.add(name)
             relative = PurePosixPath(name[len(expected_prefix) :])
-            if relative.is_absolute() or ".." in relative.parts or is_excluded(relative):
+            if relative.is_absolute() or ".." in relative.parts or not is_allowed(relative) or is_excluded(relative):
                 raise ValueError(f"forbidden archive entry: {name}")
             reason = unsafe_content_reason(archive.read(info))
             if reason:

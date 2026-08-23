@@ -19,7 +19,7 @@ def main() -> int:
     prepare.add_argument("--traces", type=Path, nargs="+", required=True)
     prepare.add_argument("--output", type=Path, required=True)
     prepare.add_argument("--delivered-pass-fraction", type=float)
-    attach = subparsers.add_parser("attach", help="Attach external judge results to reconstructed traces.")
+    attach = subparsers.add_parser("attach", help="Attach validated judge results to reconstructed traces.")
     attach.add_argument("--traces", type=Path, nargs="+", required=True)
     attach.add_argument("--judge-results", type=Path, nargs="+", required=True)
     attach.add_argument("--output", type=Path, required=True)

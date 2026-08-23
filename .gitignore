@@ -5,6 +5,10 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 artifacts/
+results/
+exp_output/
+data/calibration/
+*.xlsx
 outputs/
 configs/local/
 data/benchmarks/
@@ -14,6 +18,6 @@ third_party/
 ios/Vendor/llama.xcframework
 ios/.build/
 ios/DerivedData/
-ios/ODSafetyEvalIOS.xcodeproj/ODSafetyEvalIOS.xcodeproj/
+ios/ODSafetyEvalIOS.xcodeproj/
 *.xcuserstate
 xcuserdata/

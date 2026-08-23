@@ -1,0 +1,3 @@
+# Optional dependencies used only by the paper-scale bootstrap analysis.
+-e .
+numpy==2.4.4

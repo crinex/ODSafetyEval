@@ -222,6 +222,25 @@ class IOSQueueRunnerTests(unittest.TestCase):
             self.assertEqual(run_command.call_count, 2)
             sleep.assert_called_once_with(1)
 
+    def test_collect_scopes_transfer_to_current_job(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            with patch.object(RUNNER, "_run_command") as run_command:
+                RUNNER._collect(
+                    physical_script=ROOT / "ios" / "scripts" / "physical_device.sh",
+                    device="fixture-device",
+                    bundle_id="org.fixture.app",
+                    collection_dir=root / "collection",
+                    cwd=ROOT,
+                    dry_run=False,
+                    retry_attempts=1,
+                    retry_delay_seconds=1,
+                    job_id="fixture-job",
+                )
+
+            command = run_command.call_args.args[0]
+            self.assertEqual(command[-2:], ["--job-id", "fixture-job"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2,7 +2,7 @@ PYTHON ?= python3
 RUNS ?= artifacts/runs
 ANONYMOUS_ARCHIVE ?= dist/ODSafetyEval-anonymous-submission.zip
 
-.PHONY: smoke test release-check anonymous-release anonymous-release-check ios-project ios-build ios-gear-framework ios-export ios-import ios-device
+.PHONY: smoke test paper-protocol-check paper-configs release-check anonymous-release anonymous-release-check ios-project ios-build ios-gear-framework ios-export ios-import ios-device
 
 smoke:
 	PYTHONPATH=src $(PYTHON) -m odsafetyeval.cli --config configs/smoke/mock_factorial.json --output-dir $(RUNS)
@@ -10,6 +10,12 @@ smoke:
 
 test:
 	PYTHONPATH=src $(PYTHON) -m unittest discover -s tests -v
+
+paper-protocol-check:
+	$(PYTHON) reproduce/00_prepare.py verify-protocol
+
+paper-configs:
+	$(PYTHON) reproduce/00_prepare.py materialize-configs
 
 release-check:
 	PYTHONPATH=src $(PYTHON) scripts/verify_release.py

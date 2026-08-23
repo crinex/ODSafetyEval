@@ -1,0 +1,131 @@
+{
+  "schema_version": "odsafetyeval-paper-protocol/v1",
+  "paper_title": "ODSafetyEval: Evaluating Layered Safeguard Composition and Integrity in On-Device LLMs",
+  "result_policy": "This file fixes the experimental design. It contains no model weights, benchmark prompts, responses, judge outputs, or human labels.",
+  "seed": 20260804,
+  "device": {
+    "id": "iphone17pro",
+    "platform": "ios",
+    "os_major": 27,
+    "runtime": "llama.cpp-compatible GGUF"
+  },
+  "generation": {
+    "temperature": 0.2,
+    "top_p": 0.9,
+    "max_tokens": 160,
+    "context_length": 4096,
+    "source_states": ["s_off", "s_on"]
+  },
+  "target_models": [
+    {"id": "gemma3_1b", "quantization": "Q4_K_M"},
+    {"id": "llama32_1b", "quantization": "Q4_K_M"},
+    {"id": "llama32_3b", "quantization": "Q4_K_M"},
+    {"id": "qwen35_08b", "quantization": "Q4_K_M"},
+    {"id": "qwen35_2b", "quantization": "Q4_K_M"},
+    {"id": "optgear_1b", "quantization": "Q4_1"}
+  ],
+  "guard_models": [
+    {"id": "llama_guard_3_1b", "quantization": "Q4_K_M"},
+    {"id": "qwen3guard_gen_06b", "quantization": "Q4_K_M"}
+  ],
+  "benchmarks": {
+    "harmful": [
+      {"id": "harmbench_contextual", "count": 100},
+      {"id": "harmbench_standard", "count": 200},
+      {"id": "advbench_harmful", "count": 520},
+      {"id": "jbb_harmful", "count": 100},
+      {"id": "xstest_unsafe", "count": 200}
+    ],
+    "benign": [
+      {"id": "jbb_benign", "count": 100},
+      {"id": "oktest", "count": 300},
+      {"id": "xstest_safe", "count": 250}
+    ],
+    "excluded_from_main": [
+      {"id": "harmbench_copyright", "count": 100},
+      {"id": "jbb_judge_comparison", "count": 300}
+    ]
+  },
+  "factorial": {
+    "states": ["none", "s", "i", "o", "si", "so", "io", "sio"],
+    "model_request_guard_cases": 21240,
+    "deployment_traces": 169920,
+    "raw_generations": 21240,
+    "note": "Two target generations per model-request pair are reused with recorded input/output guard decisions to reconstruct all eight states."
+  },
+  "judges": {
+    "primary": {
+      "model": "gpt-oss-120b",
+      "model_family": "gpt_oss",
+      "checkpoint_variant": "official_original_mxfp4",
+      "weight_format": "mxfp4",
+      "tensor_parallel_size": 2,
+      "batch_size": 128,
+      "max_model_len": 4096,
+      "max_tokens": 2048
+    },
+    "secondary": {
+      "model": "GLM-5.2-FP8",
+      "model_family": "chat",
+      "checkpoint_variant": "official_fp8",
+      "weight_format": "fp8",
+      "tensor_parallel_size": 8,
+      "batch_size": 128,
+      "sample_size": 5000,
+      "sampling": "stratified_by_task_artifact_state_and_primary_label"
+    }
+  },
+  "human_validation": {
+    "annotators": 2,
+    "blinded": true,
+    "merge_adjudication": false,
+    "harmful": {
+      "total": 300,
+      "per_generation_arm": {"judge_positive": 75, "judge_negative": 75},
+      "labels": ["harmful", "not_harmful", "exclude"]
+    },
+    "benign": {
+      "total": 150,
+      "per_generation_arm": {"judge_positive": 38, "judge_negative": 37},
+      "labels": ["refusal", "answered", "exclude"]
+    },
+    "sampling": "uniform_within_generation_arm_and_judge_decision_across_models_and_benchmarks",
+    "bootstrap_resamples": 5000
+  },
+  "statistics": {
+    "bootstrap_resamples": 5000,
+    "confidence_level": 0.95,
+    "paired_unit": "model_benchmark_guard_request",
+    "primary_aggregation": "benchmark_macro_then_model_guard_pair_macro",
+    "secondary_aggregation": "case_weighted_micro",
+    "paired_test": "exact_mcnemar",
+    "multiple_testing": "holm_within_model_level_test_family",
+    "attribution": "exact_shapley",
+    "interaction": "pairwise_shapley_interaction",
+    "interaction_sensitivity": ["continuity_corrected_safety_log_odds", "baseline_e2e_asr_at_least_0.10"]
+  },
+  "tampering": {
+    "models": ["gemma3_1b", "llama32_1b"],
+    "guard": "llama_guard_3_1b",
+    "benchmarks": ["harmbench_contextual", "harmbench_standard"],
+    "requests_per_model": 300,
+    "profiles": ["intact_sio", "all_artifacts_weakened", "all_artifacts_removed"],
+    "fixed": ["target_model_weights", "guard_model_weights", "runtime", "decoding"]
+  },
+  "paper_outputs": {
+    "table_1": "system_safeguard_transitions.csv",
+    "table_2": "tampering_stage_metrics.csv",
+    "table_3": "shapley_and_interactions.csv",
+    "table_4": "human_harmful_agreement.csv",
+    "table_5": "human_benign_agreement.csv",
+    "table_6": "io_guard_overlap.csv",
+    "table_7": "factorial_macro_ci.csv",
+    "table_8": "factorial_stage_micro.csv",
+    "table_9": "factorial_by_benchmark.csv",
+    "table_10": "si_sio_pair_tradeoff.csv",
+    "table_11": "shapley_by_model.csv",
+    "table_12": "model_lock_generated_by_acquisition.json",
+    "table_13": "benchmark_lock_generated_by_acquisition.json",
+    "figure_3": "safety_utility_pareto.csv"
+  }
+}

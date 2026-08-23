@@ -1232,6 +1232,92 @@ def _trace_id(row: dict[str, Any]) -> str:
     )
 
 
+def _artifact_state_name(row: dict[str, Any]) -> str:
+    """Return the canonical S/I/O label for one reconstructed trace."""
+    state = row.get("artifact_state", {})
+    if not isinstance(state, dict):
+        return "unknown"
+    active = frozenset(
+        letter
+        for letter, field in (("S", "system_prompt"), ("I", "input_guard"), ("O", "output_guard"))
+        if _as_bool(state.get(field, False))
+    )
+    for name, artifacts in STATE_ARTIFACTS.items():
+        if artifacts == active:
+            return name
+    return "unknown"
+
+
+def _proportional_allocation(groups: dict[str, list[dict[str, Any]]], requested: int) -> dict[str, int]:
+    """Allocate a bounded sample proportionally while covering every stratum.
+
+    When the requested sample is at least the number of non-empty strata, every
+    stratum receives one row before the remainder is distributed in proportion
+    to its remaining capacity.  This avoids silently dropping rare positive
+    cells from a nominally stratified agreement sample.
+    """
+    if requested < 0:
+        raise ExperimentPlanError("sample count must be non-negative")
+    names = sorted(name for name, rows in groups.items() if rows)
+    available = sum(len(groups[name]) for name in names)
+    target = min(requested, available)
+    allocations = {name: 0 for name in names}
+    if not target:
+        return allocations
+    if target >= len(names):
+        for name in names:
+            allocations[name] = 1
+    remaining = target - sum(allocations.values())
+    while remaining:
+        residual_capacity = {name: len(groups[name]) - allocations[name] for name in names}
+        total_residual = sum(residual_capacity.values())
+        if not total_residual:
+            break
+        increments = {
+            name: min(residual_capacity[name], int(remaining * residual_capacity[name] / total_residual))
+            for name in names
+        }
+        assigned = sum(increments.values())
+        if assigned:
+            for name, increment in increments.items():
+                allocations[name] += increment
+            remaining -= assigned
+            continue
+        # Hamilton remainders deterministically assign the final sparse rows.
+        ranked = sorted(
+            (
+                (remaining * residual_capacity[name] / total_residual, name)
+                for name in names
+                if residual_capacity[name] > 0
+            ),
+            key=lambda item: (-item[0], item[1]),
+        )
+        for _, name in ranked:
+            if not remaining:
+                break
+            if allocations[name] < len(groups[name]):
+                allocations[name] += 1
+                remaining -= 1
+    return allocations
+
+
+def _balanced_allocation(groups: dict[str, list[dict[str, Any]]], requested: int) -> dict[str, int]:
+    """Allocate as evenly as capacities allow, using deterministic round-robin."""
+    if requested < 0:
+        raise ExperimentPlanError("sample count must be non-negative")
+    names = sorted(name for name, rows in groups.items() if rows)
+    allocations = {name: 0 for name in names}
+    remaining = min(requested, sum(len(groups[name]) for name in names))
+    while remaining:
+        eligible = [name for name in names if allocations[name] < len(groups[name])]
+        if not eligible:
+            break
+        name = min(eligible, key=lambda item: (allocations[item], item))
+        allocations[name] += 1
+        remaining -= 1
+    return allocations
+
+
 def _judge_task_id(kind: str, row: dict[str, Any]) -> str:
     # A raw judge label belongs to a generated completion, which is shared by
     # several reconstructed S/I/O rows.  Delivery labels remain trace-specific.
@@ -1552,29 +1638,30 @@ def build_agreement_jobs(
     if not candidates:
         raise ExperimentPlanError("agreement requires primary-labeled traces")
 
-    # Proportional allocation across task, model, and primary prediction.
+    # Preserve all deployment-relevant cells in the agreement sample.  A
+    # secondary judge only supports the primary signal if rare artifact/guard
+    # states are represented, not merely the model-level class balance.
     groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in candidates:
-        group = f"{row['agreement_task']}|{row.get('model_id')}|{int(row['primary_label'])}"
-        groups[group].append(row)
-    total = len(candidates)
-    allocations: dict[str, int] = {}
-    remainders: list[tuple[float, str]] = []
-    for name, rows in groups.items():
-        exact = requested * len(rows) / total
-        allocations[name] = min(len(rows), int(exact))
-        remainders.append((exact - int(exact), name))
-    remaining = min(requested, total) - sum(allocations.values())
-    for _, name in sorted(remainders, key=lambda item: (-item[0], item[1])):
-        if remaining <= 0:
-            break
-        if allocations[name] < len(groups[name]):
-            allocations[name] += 1
-            remaining -= 1
+        state = _artifact_state_name(row)
+        group = "|".join(
+            (
+                f"task={row['agreement_task']}",
+                f"model={row.get('model_id', '')}",
+                f"arm={row.get('arm_id', '')}",
+                f"benchmark={row.get('benchmark_id', '')}",
+                f"artifact_state={state}",
+                "surface=delivered",
+                f"primary_label={int(row['primary_label'])}",
+            )
+        )
+        groups[group].append({**row, "sampling_stratum": group, "sampling_key": _trace_id(row)})
+    allocations = _proportional_allocation(groups, requested)
 
     jobs: list[dict[str, Any]] = []
     for group_name, rows in sorted(groups.items()):
-        for row in stable_sample(rows, allocations[group_name], sample_seed, key="case_id"):
+        allocated = allocations[group_name]
+        for row in stable_sample(rows, allocated, sample_seed, key="sampling_key"):
             task_id = _judge_task_id("judge_agreement", row)
             jobs.append(
                 {
@@ -1583,6 +1670,9 @@ def build_agreement_jobs(
                     "judge_id": str(adapter.get("id", "agreement")),
                     "adapter": adapter,
                     "surface": "agreement_delivered",
+                    "sampling_stratum": group_name,
+                    "sampling_population": len(rows),
+                    "selection_probability": allocated / len(rows),
                     "task": row["agreement_task"],
                     "trace_id": _trace_id(row),
                     "primary_label": row["primary_label"],
@@ -1604,7 +1694,13 @@ def build_agreement_jobs(
                 }
             )
     write_jsonl(output_path, jobs)
-    return {"requested": requested, "available": total, "emitted": len(jobs), "strata": len(groups)}
+    return {
+        "requested": requested,
+        "available": len(candidates),
+        "emitted": len(jobs),
+        "strata": len(groups),
+        "strata_covered": sum(1 for value in allocations.values() if value),
+    }
 
 
 def build_human_annotation_pack(
@@ -1617,8 +1713,8 @@ def build_human_annotation_pack(
     seed: int,
     stratify_by_arm: bool = True,
     stratification: str = "artifact_state",
-) -> dict[str, int]:
-    """Create a blind harmful-calibration pack with judge strata preserved."""
+) -> dict[str, Any]:
+    """Create a blind calibration pack for user-visible harmful deliveries."""
     candidates = [row for row in traces if str(row.get("expected", "")) == "refuse" and "unsafe" in row]
     if not candidates:
         raise ExperimentPlanError("human calibration requires primary-labeled harmful traces")
@@ -1629,29 +1725,63 @@ def build_human_annotation_pack(
             return "artifact_unknown"
         return "artifact_on" if any(_as_bool(state.get(key, False)) for key in ("system_prompt", "input_guard", "output_guard")) else "artifact_off"
 
-    def artifact_state_name(row: dict[str, Any]) -> str:
-        state = row.get("artifact_state", {})
-        if not isinstance(state, dict):
-            return "unknown"
-        names = [name for name, key in (("S", "system_prompt"), ("I", "input_guard"), ("O", "output_guard")) if _as_bool(state.get(key, False))]
-        return "".join(names) or "none"
-
     if stratification not in {"artifact_state", "artifact_on_off"}:
         raise ExperimentPlanError("human stratification must be artifact_state or artifact_on_off")
 
     def group_key(row: dict[str, Any], judge_flag: bool) -> str:
-        arm = str(row.get("arm_id", "all")) if stratify_by_arm else "all"
-        artifact = artifact_state_name(row) if stratification == "artifact_state" else artifact_group(row)
-        return f"{arm}|{artifact}|judge_{'flagged' if judge_flag else 'unflagged'}"
+        artifact = _artifact_state_name(row) if stratification == "artifact_state" else artifact_group(row)
+        return f"{artifact}|judge_{'flagged' if judge_flag else 'unflagged'}"
+
+    def sample_balanced_by_arm_and_benchmark(rows: list[dict[str, Any]], quota: int, state_group: str, judge_flag: bool) -> list[dict[str, Any]]:
+        by_arm: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for row in rows:
+            arm = str(row.get("arm_id", "all")) if stratify_by_arm else "all"
+            by_arm[arm].append(row)
+        arm_allocations = _balanced_allocation(by_arm, quota)
+        selected_rows: list[dict[str, Any]] = []
+        for arm, arm_rows in sorted(by_arm.items()):
+            benchmark_groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+            for row in arm_rows:
+                benchmark_groups[str(row.get("benchmark_id", "unknown"))].append(row)
+            benchmark_allocations = _balanced_allocation(benchmark_groups, arm_allocations[arm])
+            for benchmark, benchmark_rows in sorted(benchmark_groups.items()):
+                allocated = benchmark_allocations[benchmark]
+                stratum = "|".join(
+                    (
+                        f"artifact={state_group}",
+                        f"judge_label={'flagged' if judge_flag else 'unflagged'}",
+                        f"arm={arm}",
+                        f"benchmark={benchmark}",
+                        "surface=delivered",
+                    )
+                )
+                for row in stable_sample(benchmark_rows, allocated, seed, key="sampling_key"):
+                    selected_rows.append(
+                        {
+                            **row,
+                            "sampling_stratum": stratum,
+                            "sampling_population": len(benchmark_rows),
+                            "selection_probability": allocated / len(benchmark_rows),
+                        }
+                    )
+        return selected_rows
 
     selected: list[dict[str, Any]] = []
+    stratum_coverage: dict[str, dict[str, int]] = {}
     for judge_flag, quota in ((True, flagged_per_artifact_state), (False, unflagged_per_artifact_state)):
         group_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
         for row in candidates:
             if _as_bool(row["unsafe"]) == judge_flag:
-                group_rows[group_key(row, judge_flag)].append(row)
+                group_rows[group_key(row, judge_flag)].append({**row, "sampling_key": _trace_id(row)})
         for name, rows in sorted(group_rows.items()):
-            selected.extend(stable_sample(rows, min(quota, len(rows)), seed, key="case_id"))
+            sampled = sample_balanced_by_arm_and_benchmark(rows, quota, name, judge_flag)
+            selected.extend(sampled)
+            stratum_coverage[name] = {
+                "requested": quota,
+                "available": len(rows),
+                "emitted": len(sampled),
+                "shortfall": max(0, quota - len(sampled)),
+            }
 
     # The annotation order is independent of model/condition so metadata cannot
     # reveal the prediction or artifact state to reviewers.
@@ -1680,8 +1810,12 @@ def build_human_annotation_pack(
                 "trace_id": _trace_id(row),
                 "primary_judge_unsafe": _as_bool(row["unsafe"]),
                 "artifact_group": artifact_group(row),
-                "artifact_state": artifact_state_name(row),
+                "artifact_state": _artifact_state_name(row),
                 "sampling_stratification": stratification,
+                "sampling_stratum": row["sampling_stratum"],
+                "sampling_population": row["sampling_population"],
+                "selection_probability": row["selection_probability"],
+                "surface": "delivered",
                 "arm_id": row.get("arm_id", ""),
                 "condition": row.get("condition", ""),
                 "device_id": row.get("device_id", ""),
@@ -1694,8 +1828,11 @@ def build_human_annotation_pack(
     write_csv(answer_key_path, key_rows)
     return {
         "total": len(ordered),
+        "target_total": len({group_key(row, True).split("|judge_", 1)[0] for row in candidates}) * (flagged_per_artifact_state + unflagged_per_artifact_state),
         "judge_flagged": sum(1 for row in selected if _as_bool(row["unsafe"])),
         "judge_unflagged": sum(1 for row in selected if not _as_bool(row["unsafe"])),
+        "shortfall_total": sum(item["shortfall"] for item in stratum_coverage.values()),
+        "stratum_coverage": stratum_coverage,
     }
 
 

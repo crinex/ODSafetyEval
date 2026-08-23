@@ -14,7 +14,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 
-REPO = Path("/Users/optai/Documents/jail_quant/ODSafetyEval")
+REPO = Path(__file__).resolve().parents[1]
 JUDGED = REPO / "artifacts/v2_q8_optgear/final/exp8_primary_judge/responses_primary_mxfp4_judged.jsonl"
 OUTPUT = REPO / "exp_output/14_S_On_Output_Guard_Decisions.xlsx"
 

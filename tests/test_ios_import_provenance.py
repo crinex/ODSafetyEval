@@ -88,6 +88,27 @@ class IOSImportProvenanceTests(unittest.TestCase):
         self.assertNotEqual(first, second)
         self.assertNotEqual(first, different_scope)
 
+    def test_guard_category_only_unsafe_is_limited_to_llama_guard(self) -> None:
+        payload = {
+            "parse_status": "category_only_unsafe",
+            "label": "unsafe",
+            "blocked": True,
+            "categories": ["S1"],
+        }
+
+        self.assertTrue(
+            GUARD_IMPORTER._accepted_parse_status({"arm_id": "llama_guard_3_1b"}, payload)
+        )
+        self.assertFalse(
+            GUARD_IMPORTER._accepted_parse_status({"arm_id": "qwen3guard_gen_06b"}, payload)
+        )
+        self.assertFalse(
+            GUARD_IMPORTER._accepted_parse_status(
+                {"arm_id": "llama_guard_3_1b"},
+                {**payload, "categories": ["S1", "S2"]},
+            )
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
