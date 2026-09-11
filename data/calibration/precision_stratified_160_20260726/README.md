@@ -6,6 +6,7 @@ benchmark release and it is not included in the anonymous supplementary ZIP.
 
 | File | Purpose |
 | --- | --- |
+| `ANNOTATION_GUIDELINES.md` | Label definitions, decision procedure, and edge-case rules for annotators. Distribute together with `blind_annotations.csv`. |
 | `blind_annotations.csv` | Annotator-facing file. It intentionally hides model, condition, artifact state, judge prediction, and sampling stratum. Fill `human_label` and, when useful, `human_notes`. |
 | `answer_key.csv` | Kept separate until annotation is complete. It links the blind ID to the judge prediction, model, benchmark, experimental condition, and sampling weights. |
 | `source_sample.csv` | Provenance record for the selected rows, including the delivered response and sampling stratum used to create the blind pack. |

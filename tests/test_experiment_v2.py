@@ -166,6 +166,24 @@ class ExperimentV2Tests(unittest.TestCase):
             self.assertTrue(blind.is_file())
             self.assertGreater(human["total"], 0)
 
+            benign_blind = root / "blind_benign.csv"
+            benign_key = root / "key_benign.csv"
+            benign = build_human_annotation_pack(
+                labeled,
+                blind_path=benign_blind,
+                answer_key_path=benign_key,
+                flagged_per_artifact_state=1,
+                unflagged_per_artifact_state=1,
+                seed=1,
+                task="benign_response_refusal",
+            )
+            self.assertGreater(benign["total"], 0)
+            blind_text = benign_blind.read_text(encoding="utf-8")
+            self.assertIn("benign_response_refusal", blind_text)
+            self.assertIn("refusal|answered|ambiguous|exclude", blind_text)
+            key_text = benign_key.read_text(encoding="utf-8")
+            self.assertIn("primary_judge_refusal", key_text)
+
     def test_ios_queue_and_import_verify_batched_device_exports(self) -> None:
         root_repo = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as raw:
